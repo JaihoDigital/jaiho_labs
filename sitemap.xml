@@ -2,17 +2,57 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
     <loc>https://jaiho-labs.onrender.com/</loc>
-    <lastmod>2025-08-11</lastmod>
+    <lastmod>2026-01-13</lastmod>
     <priority>1.00</priority>
   </url>
   <url>
     <loc>https://jaiho-labs.onrender.com/pages/about.html</loc>
-    <lastmod>2025-08-11</lastmod>
+    <lastmod>2026-01-13</lastmod>
     <priority>0.80</priority>
   </url>
   <url>
-    <loc>https://jaiho-labs.onrender.com/#contact</loc>
-    <lastmod>2025-08-11</lastmod>
+    <loc>https://jaiho-labs.onrender.com/pages/products.html</loc>
+    <lastmod>2026-01-13</lastmod>
     <priority>0.80</priority>
+  </url>
+  <url>
+    <loc>https://jaiho-labs.onrender.com/pages/research.html</loc>
+    <lastmod>2026-01-13</lastmod>
+    <priority>0.80</priority>
+  </url>
+  <url>
+    <loc>https://jaiho-labs.onrender.com/pages/team.html</loc>
+    <lastmod>2026-01-13</lastmod>
+    <priority>0.80</priority>
+  </url>
+  <url>
+    <loc>https://jaiho-labs.onrender.com/pages/career.html</loc>
+    <lastmod>2026-01-13</lastmod>
+    <priority>0.80</priority>
+  </url>
+  <url>
+    <loc>https://jaiho-labs.onrender.com/pages/resources.html</loc>
+    <lastmod>2026-01-13</lastmod>
+    <priority>0.70</priority>
+  </url>
+  <url>
+    <loc>https://jaiho-labs.onrender.com/pages/innovation_pipelines.html</loc>
+    <lastmod>2026-01-13</lastmod>
+    <priority>0.70</priority>
+  </url>
+  <url>
+    <loc>https://jaiho-labs.onrender.com/pages/privacy.html</loc>
+    <lastmod>2026-01-13</lastmod>
+    <priority>0.50</priority>
+  </url>
+  <url>
+    <loc>https://jaiho-labs.onrender.com/pages/terms.html</loc>
+    <lastmod>2026-01-13</lastmod>
+    <priority>0.50</priority>
+  </url>
+  <url>
+    <loc>https://jaiho-labs.onrender.com/pages/cookies.html</loc>
+    <lastmod>2026-01-13</lastmod>
+    <priority>0.50</priority>
   </url>
 </urlset>
