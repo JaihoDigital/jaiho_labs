@@ -1,228 +1,619 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Visio AI Documentation</title>
-    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;700&display=swap" rel="stylesheet">
+    <title>Visio AI | Enterprise Documentation</title>
+    <link rel="icon"
+        href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>💠</text></svg>">
     <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
+
+        :root {
+            --primary: #0F172A;
+            /* Slate 900 */
+            --secondary: #334155;
+            /* Slate 700 */
+            --accent: #2563EB;
+            /* Blue 600 */
+            --accent-light: #EFF6FF;
+            /* Blue 50 */
+            --success: #10B981;
+            --warning: #F59E0B;
+            --danger: #EF4444;
+            --bg-color: #F8FAFC;
+            /* Slate 50 */
+            --card-bg: #FFFFFF;
+            --border: #E2E8F0;
+            --sidebar-width: 280px;
+        }
+
+        /* --- Reset & Base --- */
+        * {
+            box-sizing: border-box;
+            scroll-behavior: smooth;
+        }
+
         body {
-            font-family: 'Roboto', sans-serif;
-            line-height: 1.8;
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--secondary);
             margin: 0;
-            padding: 20px;
-            background-color: #eef2f5;
-            color: #333;
+            display: flex;
+            line-height: 1.6;
         }
-        .container {
-            max-width: 950px;
-            margin: 20px auto;
-            background: #fff;
-            padding: 30px 40px;
-            border-radius: 10px;
-            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.15);
-            border-top: 6px solid #4A90E2;
+
+        /* --- Sidebar Navigation --- */
+        .sidebar {
+            width: var(--sidebar-width);
+            background: var(--card-bg);
+            border-right: 1px solid var(--border);
+            height: 100vh;
+            position: fixed;
+            padding: 2rem 1.5rem;
+            overflow-y: auto;
+            z-index: 100;
         }
-        h1 {
-            color: #4A90E2;
-            text-align: center;
-            margin-bottom: 30px;
+
+        .brand {
+            font-size: 1.5rem;
+            font-weight: 800;
+            color: var(--primary);
+            margin-bottom: 2.5rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .nav-section {
+            margin-bottom: 2rem;
+        }
+
+        .nav-header {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: #64748B;
             font-weight: 700;
-            font-size: 2.5em;
+            margin-bottom: 0.75rem;
         }
-        h2 {
-            color: #333;
-            border-bottom: 2px solid #ddd;
-            padding-bottom: 10px;
-            margin-top: 45px;
-            font-weight: 700;
-            font-size: 1.8em;
-        }
-        h3 {
-            color: #555;
-            margin-top: 30px;
-            font-weight: 600;
-            font-size: 1.4em;
-        }
-        p {
-            margin-bottom: 15px;
-            text-align: justify;
-        }
-        ul {
-            list-style-type: disc;
-            margin-left: 25px;
-            margin-bottom: 15px;
-        }
-        ol {
-            list-style-type: decimal;
-            margin-left: 25px;
-            margin-bottom: 15px;
-        }
-        li {
-            margin-bottom: 10px;
-        }
-        .highlight {
-            background-color: #e6f7ff;
-            border-left: 5px solid #4A90E2;
-            padding: 15px;
-            margin: 25px 0;
+
+        .nav-link {
+            display: block;
+            padding: 0.5rem 0.75rem;
+            color: var(--secondary);
+            text-decoration: none;
+            font-size: 0.95rem;
             border-radius: 6px;
-            color: #0056b3;
-            font-style: italic;
+            margin-bottom: 2px;
+            transition: all 0.2s;
         }
-        .code-block {
-            background-color: #f0f0f0;
-            padding: 15px;
-            border-radius: 5px;
-            font-family: 'Courier New', Courier, monospace;
-            font-size: 0.9em;
+
+        .nav-link:hover {
+            background-color: #F1F5F9;
+            color: var(--primary);
+        }
+
+        .nav-link.active {
+            background-color: var(--accent-light);
+            color: var(--accent);
+            font-weight: 600;
+        }
+
+        /* --- Main Content --- */
+        .content {
+            margin-left: var(--sidebar-width);
+            padding: 4rem 15%;
+            width: 100%;
+            max-width: 1400px;
+        }
+
+        /* --- Typography --- */
+        h1 {
+            font-size: 2.5rem;
+            color: var(--primary);
+            margin: 0 0 1rem 0;
+            letter-spacing: -1px;
+        }
+
+        h2 {
+            font-size: 1.75rem;
+            color: var(--primary);
+            margin: 3.5rem 0 1.5rem 0;
+            border-bottom: 1px solid var(--border);
+            padding-bottom: 0.5rem;
+        }
+
+        h3 {
+            font-size: 1.25rem;
+            color: var(--primary);
+            margin: 2rem 0 1rem 0;
+            font-weight: 600;
+        }
+
+        h4 {
+            font-size: 1rem;
+            color: var(--primary);
+            margin: 1.5rem 0 0.5rem 0;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        p {
+            margin-bottom: 1.5rem;
+            max-width: 75ch;
+        }
+
+        ul,
+        ol {
+            margin-bottom: 1.5rem;
+            padding-left: 1.5rem;
+            max-width: 75ch;
+        }
+
+        li {
+            margin-bottom: 0.5rem;
+        }
+
+        /* --- Components --- */
+        .card {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+        }
+
+        .callout {
+            padding: 1rem 1.5rem;
+            border-radius: 6px;
+            margin-bottom: 1.5rem;
+            border-left: 4px solid;
+            font-size: 0.95rem;
+        }
+
+        .callout-info {
+            background: #EFF6FF;
+            border-color: var(--accent);
+            color: #1E40AF;
+        }
+
+        .callout-warn {
+            background: #FFFBEB;
+            border-color: var(--warning);
+            color: #92400E;
+        }
+
+        .callout-tip {
+            background: #ECFDF5;
+            border-color: var(--success);
+            color: #065F46;
+        }
+
+        code {
+            font-family: 'JetBrains Mono', monospace;
+            background: #F1F5F9;
+            padding: 0.2rem 0.4rem;
+            border-radius: 4px;
+            font-size: 0.85em;
+            color: #D63384;
+        }
+
+        pre {
+            background: #1E293B;
+            padding: 1.5rem;
+            border-radius: 8px;
             overflow-x: auto;
-            margin-bottom: 20px;
-            white-space: pre-wrap; /* Ensures text wraps within the block */
+            color: #E2E8F0;
+            font-family: 'JetBrains Mono', monospace;
+            margin-bottom: 1.5rem;
         }
+
         table {
             width: 100%;
             border-collapse: collapse;
-            margin-top: 20px;
-            margin-bottom: 20px;
+            margin: 2rem 0;
+            font-size: 0.95rem;
         }
-        table, th, td {
-            border: 1px solid #ddd;
-        }
-        th, td {
-            padding: 12px;
+
+        th,
+        td {
+            padding: 0.75rem 1rem;
+            border-bottom: 1px solid var(--border);
             text-align: left;
         }
+
         th {
-            background-color: #f2f2f2;
-            color: #333;
             font-weight: 600;
+            color: var(--primary);
+            background: #F8FAFC;
         }
-        footer {
-            text-align: center;
-            margin-top: 60px;
-            padding-top: 25px;
-            border-top: 1px solid #ddd;
-            color: #777;
-            font-size: 0.9em;
+
+        /* --- Utility Classes --- */
+        .tag {
+            font-size: 0.75rem;
+            padding: 2px 8px;
+            border-radius: 12px;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .tag-reg {
+            background: #DBEAFE;
+            color: #1E40AF;
+        }
+
+        .tag-cls {
+            background: #Dcfce7;
+            color: #166534;
+        }
+
+        .tag-clu {
+            background: #F3E8FF;
+            color: #6B21A8;
         }
     </style>
 </head>
-<body>
-    <div class="container">
-        <h1>Visio AI Product Documentation</h1>
 
-        <div class="highlight">
-            Visio AI is a comprehensive web application designed to empower users with intuitive tools for data analysis, visualization, and machine learning. Built with Streamlit, it provides a user-friendly interface to perform complex data science tasks without writing a single line of code.
+<body>
+
+    <!-- Sidebar -->
+    <nav class="sidebar">
+        <div class="brand">💠 Visio AI</div>
+
+        <div class="nav-section">
+            <div class="nav-header">Start Here</div>
+            <a href="#intro" class="nav-link active">What is Visio AI?</a>
+            <a href="#why" class="nav-link">🌱 Why Visio AI? (Sustainability)</a>
+            <a href="#quickstart" class="nav-link">Quick Start Guide</a>
         </div>
 
-        <h2>1. Introduction to Visio AI</h2>
-        <p>Visio AI aims to democratize data science, making powerful analytical capabilities accessible to everyone from beginners to seasoned data professionals. It streamlines the workflow from raw data upload to model training and evaluation, all within an interactive and visually appealing environment.</p>
+        <div class="nav-section">
+            <div class="nav-header">Step-by-Step Guide</div>
+            <a href="#data-loader" class="nav-link">1. Data Loading & Cleaning</a>
+            <a href="#eda" class="nav-link">2. Exploratory Analysis</a>
+            <a href="#supervised" class="nav-link">3. Supervised ML</a>
+            <a href="#unsupervised" class="nav-link">4. Unsupervised ML</a>
+            <a href="#image-ai" class="nav-link">5. Image AI (Vision)</a>
+            <a href="#automl" class="nav-link">6. AutoML</a>
+        </div>
 
-        <h2>2. Key Features</h2>
+        <div class="nav-section">
+            <div class="nav-header">Reference</div>
+            <a href="#algorithms" class="nav-link">Algorithm Encyclopedia</a>
+            <a href="#faq" class="nav-link">FAQ</a>
+            <a href="#about" class="nav-link">About & License</a>
+        </div>
+    </nav>
 
-        <h3>2.1. Data Upload & Management</h3>
-        <ul>
-            <li><strong>Flexible Uploads:</strong> Supports CSV, XLSX, and TXT (tab-separated) formats.</li>
-            <li><strong>Instant Preview:</strong> View your original and updated datasets immediately after upload and modifications.</li>
-        </ul>
+    <!-- Main Content -->
+    <main class="content">
 
-        <h3>2.2. Data Preprocessing & Cleaning</h3>
-        <h4>2.2.1. Missing Value Handling</h4>
-        <ul>
-            <li><strong>Automated Imputation:</strong> One-click options for mean, median, mode, forward fill, or backward fill across all relevant columns.</li>
-            <li><strong>Manual Control:</strong> Granular control to select specific columns and apply precise imputation strategies.</li>
-        </ul>
+        <!-- Introduction -->
+        <section id="intro">
+            <h1>Introduction</h1>
+            <p><strong>Visio AI</strong> is an open-source, enterprise-grade Data Science platform that empowers anyone
+                to build Machine Learning models without writing a single line of code. It acts as a visual interface on
+                top of powerful Python libraries like <code>pandas</code>, <code>scikit-learn</code>, and
+                <code>plotly</code>.
+            </p>
 
-        <h3>2.3. Data Operations & Machine Learning</h3>
-        <h4>2.3.1. Target Variable Definition</h4>
-        <ul>
-            <li>Identify the column you wish to predict.</li>
-            <li>Automatic problem type detection (Classification or Regression) based on target variable characteristics.</li>
-        </ul>
-        <h4>2.3.2. Data Splitting (Train/Test)</h4>
-        <ul>
-            <li>Adjust test set size for robust model validation.</li>
-            <li>Set a random state for reproducible results.</li>
-            <li>Automated internal preprocessing:
-                <ul>
-                    <li>Label Encoding for categorical features.</li>
-                    <li>Standard Scaling for numerical features.</li>
-                </ul>
-            </li>
-        </ul>
-        <h4>2.3.3. Algorithm Selection</h4>
-        <ul>
-            <li>Dynamically filtered list of appropriate machine learning algorithms based on the detected problem type.</li>
-            <li><strong>For Classification:</strong> Logistic Regression, Decision Tree Classifier, Random Forest Classifier, Support Vector Classifier (SVC), K-Nearest Neighbors Classifier, Gaussian Naive Bayes.</li>
-            <li><strong>For Regression:</strong> Linear Regression, Decision Tree Regressor, Random Forest Regressor, Support Vector Regressor (SVR), K-Nearest Neighbors Regressor.</li>
-        </ul>
-        <h4>2.3.4. Model Training & Evaluation</h4>
-        <ul>
-            <li>Initiate model training with a single click.</li>
-            <li>View comprehensive evaluation metrics:
-                <ul>
-                    <li><strong>Classification:</strong> Accuracy, Precision, Recall, F1-Score, and an interactive Confusion Matrix heatmap.</li>
-                    <li><strong>Regression:</strong> Mean Squared Error (MSE), R-squared (R2) score.</li>
-                </ul>
-            </li>
-        </ul>
+            <div class="callout callout-info">
+                <strong>Live Demo:</strong> Access the cloud version at <a href="https://visio-ai.streamlit.app"
+                    target="_blank">visio-ai.streamlit.app</a>
+            </div>
 
-        <h3>2.4. Data Visualization</h3>
-        <ul>
-            <li><strong>Pair Plots:</strong> Generate both static (Seaborn) and interactive (Plotly) pair plots for numerical columns, revealing relationships and distributions.</li>
-        </ul>
+            <h3>Why use Visio AI?</h3>
+            <ul>
+                <li><strong>Democratization:</strong> Makes complex AI accessible to business analysts and students.
+                </li>
+                <li><strong>Speed:</strong> Go from raw CSV to Model Prediction in under 2 minutes.</li>
+                <li><strong>Transparency:</strong> Unlike "Black Box" AI, Visio AI shows you the exact accuracy metrics,
+                    confusion matrices, and feature importances.</li>
+            </ul>
+        </section>
 
-        <h3>2.5. Utility Tools (Sidebar)</h3>
-        <ul>
-            <li><strong>Note -- Lite:</strong> A simple in-app notepad.</li>
-            <li><strong>WordCloud:</strong> Create visual word clouds from text data.</li>
-            <li><strong>Viz AI (img):</strong> (Future Feature) Advanced image-based visualization powered by AI.</li>
-            <li><strong>Calculator:</strong> A basic arithmetic calculator.</li>
-            <li><strong>Viz Editor:</strong> (Future Feature) Tools for advanced customization of visualizations.</li>
-            <li><strong>Viz Report:</strong> (Future Feature) Generate detailed analytical reports.</li>
-        </ul>
+        <!-- Why Visio AI / Sustainability -->
+        <section id="why">
+            <h2>🌱 Why Visio AI? The Sustainable Choice</h2>
+            <p>In an era dominated by Generative AI and Large Language Models (LLMs), Visio AI was built with a specific
+                philosophy: <strong>Efficiency, Privacy, and Sustainability.</strong></p>
 
-        <h2>3. Technical Stack</h2>
-        <p>Visio AI is built leveraging a robust set of open-source technologies, ensuring performance, flexibility, and scalability:</p>
-        <ul>
-            <li><strong>Frontend/Framework:</strong> Streamlit</li>
-            <li><strong>Data Manipulation:</strong> Pandas</li>
-            <li><strong>Numerical Operations:</strong> NumPy</li>
-            <li><strong>Machine Learning:</strong> Scikit-learn</li>
-            <li><strong>Data Visualization:</strong> Matplotlib, Seaborn, Plotly Express</li>
-            <li><strong>Web Integration:</strong> Webbrowser module (for external links)</li>
-        </ul>
+            <div class="grid">
+                <div class="card">
+                    <h4>🌍 Reduced Carbon Footprint</h4>
+                    <p>Training and running LLMs (like GPT-4 or Gemini) utilizes massive GPU clusters that consume
+                        gigawatts of electricity and millions of gallons of water for cooling.
+                        <br><br><strong>Visio AI is "Green AI".</strong> It utilizes classical Machine Learning
+                        algorithms (like Random Forest) that are mathematically efficient. They run on your local CPU,
+                        consuming a fraction of the energy.
+                    </p>
+                </div>
 
-        <h2>4. How to Use (Quick Start)</h2>
-        <ol>
-            <li>Launch the Streamlit application (e.g., `streamlit run home.py`).</li>
-            <li>Upload your dataset using the file uploader.</li>
-            <li>Review the "Missing Values Report" and handle missing data using automatic or manual options.</li>
-            <li>Open "Data Operations & Algorithms" expander.</li>
-            <li>Select your target column and observe the detected problem type.</li>
-            <li>Adjust test set size and random state, then train/test split.</li>
-            <li>Choose your preferred Machine Learning Algorithm.</li>
-            <li>Click "Train Model" to run the algorithm.</li>
-            <li>Scroll down to "Machine Learning Operations" to view model performance metrics.</li>
-            <li>Explore relationships in your data using the "Generate Pair Plot" button.</li>
-        </ol>
+                <div class="card">
+                    <h4>🔒 Privacy & Offline Capability</h4>
+                    <p>When you use cloud-based AI, you upload your sensitive data to external servers.
+                        <br><br>Visio AI runs <strong>locally on your machine</strong>. Your financial or medical data
+                        never leaves your laptop. You can use the entire platform without an internet connection.
+                    </p>
+                </div>
 
-        <h2>5. Future Enhancements</h2>
-        <p>Jaiho Labs is continuously working to improve Visio AI. Planned features include:</p>
-        <ul>
-            <li>Advanced feature engineering techniques.</li>
-            <li>Hyperparameter tuning and cross-validation options.</li>
-            <li>Model deployment and prediction interfaces.</li>
-            <li>Expanded visualization types and customization.</li>
-            <li>More sophisticated AI-driven insights and recommendations.</li>
-        </ul>
+                <div class="card">
+                    <h4>⚡ The Right Tool for the Job</h4>
+                    <p>You don't need a trillion-parameter "Brain" to fit a trend line. Using an LLM for tabular data
+                        analysis is like using a sledgehammer to crack a nut.
+                        <br><br>Visio AI provides the <strong>exact mathematical tools</strong> needed for structured
+                        data, resulting in faster, more interpretable results without the "hallucinations" of GenAI.
+                    </p>
+                </div>
+            </div>
+        </section>
 
-        <footer>
-            <p><a href="visio_helper.html" target="_blank">Visio AI Helper Guide</a>.</p>
-            <p>&copy; 2025 Visio AI by Jaiho Labs. All rights reserved.</p>
-            <p>For support and inquiries, please visit <a href="https://jaiho-labs.onrender.com" target="_blank">Jaiho Labs</a>.</p>
-        </footer>
-    </div>
+        <!-- Quick Start -->
+        <section id="quickstart">
+            <h2>⚡ Quick Start</h2>
+            <p>Follow these 3 steps to run your first predictive model.</p>
+
+            <div class="card">
+                <h4>Step 1: Launch</h4>
+                <p>Run the application in your terminal:</p>
+                <pre>streamlit run Home.py</pre>
+            </div>
+
+            <div class="card">
+                <h4>Step 2: Load Data</h4>
+                <p>Navigate to <strong>Data Loader</strong>. Drag and drop your `.csv` file.
+                    <br><em>Tip: Don't have data? Create a simple Excel file with columns like "YearsExperience" and
+                        "Salary".</em>
+                </p>
+            </div>
+
+            <div class="card">
+                <h4>Step 3: Analyze</h4>
+                <p>Navigate to <strong>EDA</strong> to visualize your data, or go straight to
+                    <strong>Supervised</strong> to build a model.
+                </p>
+            </div>
+        </section>
+
+        <!-- Data Loader -->
+        <section id="data-loader">
+            <h2>1. Data Loading & Cleaning</h2>
+            <p>Before any AI can work, your data must be clean. Real-world data is often "messy" (missing values, wrong
+                types).</p>
+
+            <h3>Features</h3>
+            <ul>
+                <li><strong>Auto Cleaning (One-Click):</strong> Automatically fills missing numbers with the <em>Average
+                        (Mean)</em> and missing text with the <em>Most Common Value (Mode)</em>. Best for beginners.
+                </li>
+                <li><strong>Manual Cleaning:</strong> Gives you granular control. You can choose to specific columns and
+                    apply specific rules (e.g., "Drop rows where Age is missing").</li>
+                <li><strong>Wrangling:</strong> Allows you to rename columns, change data types, or **Remove Commas**
+                    (e.g. "1,000" -> 1000) from all columns at once.</li>
+            </ul>
+
+            <div class="callout callout-warn">
+                <strong>Important:</strong> You CANNOT proceed to modeling if your data has missing values (NaN). Always
+                run cleaning first.
+            </div>
+        </section>
+
+        <!-- EDA -->
+        <section id="eda">
+            <h2>2. Exploratory Data Analysis (EDA)</h2>
+            <p>EDA is about "interviewing" your data to understand its story. Visio AI offers two modes:</p>
+
+            <h3>Interactive (Plotly) vs Static (Seaborn)</h3>
+            <table style="width: 100%;">
+                <tr>
+                    <th width="30%">Mode</th>
+                    <th>Best Used For...</th>
+                </tr>
+                <tr>
+                    <td><strong>Interactive</strong></td>
+                    <td>Deep dives. You can zoom, pan, and hover over points to see details. Great for presentations.
+                    </td>
+                </tr>
+                <tr>
+                    <td><strong>Static</strong></td>
+                    <td>Publication-quality images. Access to advanced statistical plots like <em>Pair Plots</em>
+                        (Correlations grid).</td>
+                </tr>
+            </table>
+
+            <h3>Smart Suggestions</h3>
+            <p>The system analyzes your data types and suggests the best chart. For example, if you pick one numerical
+                column, it suggests a <strong>Histogram</strong> (to see distribution). If you pick two, it suggests a
+                <strong>Scatter Plot</strong> (to see relationships).
+            </p>
+        </section>
+
+        <!-- Supervised ML -->
+        <section id="supervised">
+            <h2>3. Supervised Machine Learning</h2>
+            <p>This is where the magic happens. "Supervised" means you are teaching the computer by providing examples
+                (Input + Correct Output).</p>
+
+            <h3>The Workflow</h3>
+            <ol>
+                <li><strong>Select Target (Y):</strong> What do you want to predict? (e.g., "Price", "Diagnosis").</li>
+                <li><strong>Select Features (X):</strong> What data influences the target? (e.g., "Size", "Symptoms").
+                </li>
+                <li><strong>Train:</strong> The system splits your data (80% for teaching, 20% for testing).</li>
+                <li><strong>Evaluate:</strong> Check the Accuracy or R2 Score.</li>
+                <li><strong>Predict:</strong> Use the "Prediction Lab" to enter new manual values and get a real-time
+                    prediction.</li>
+            </ol>
+
+            <div class="callout callout-tip">
+                <strong>Concept: Regression vs. Classification</strong>
+                <br>
+                • <strong>Regression:</strong> Predicting a distinct number (e.g., $500,000 House Price).
+                <br>
+                • <strong>Classification:</strong> Predicting a category/group (e.g., "Spam" or "Not Spam").
+            </div>
+        </section>
+
+        <!-- Unsupervised ML -->
+        <section id="unsupervised">
+            <h2>4. Unsupervised Machine Learning</h2>
+            <p>Used when you have data but NO target answer. You want the AI to find hidden patterns or groups on its
+                own.</p>
+
+            <h3>K-Means Clustering</h3>
+            <p>Imagine you have 1,000 customers. You don't know who is who. K-Means will group them into clusters based
+                on similarities (e.g., "Cluster 1: Young, High Spend", "Cluster 2: Older, Low Spend").</p>
+
+            <h3>PCA (Dimensionality Reduction)</h3>
+            <p>If you have 50 columns, you can't visualize them. PCA compresses 50 columns into 2 or 3 "Principal
+                Components" that capture the most information, allowing you to plot a 3D chart of your complex data.</p>
+        </section>
+
+        <!-- Image AI -->
+        <section id="image-ai">
+            <h2>5. Image AI (Computer Vision)</h2>
+            <p>Visio AI isn't just for spreadsheets. The <strong>Image AI</strong> module allows you to analyze visual
+                data using state-of-the-art Multimodal LLMs.</p>
+
+            <h3>The Model: Nvidia Nemotron</h3>
+            <p>We utilize the <strong>nvidia/nemotron-nano-12b-v2-vl</strong> model via OpenRouter. </p>
+            <ul>
+                <li><strong>Why this model?</strong> It is highly efficient (12 Billion Parameters) yet incredibly
+                    capable at visual reasoning.</li>
+                <li><strong>Capabilities:</strong> It can describe scenes, read text (OCR), detect objects, and answer
+                    complex questions about any image you upload.</li>
+            </ul>
+
+            <h3>Workflow</h3>
+            <ol>
+                <li><strong>Upload:</strong> Drag & Drop any `.jpg` or `.png` image.</li>
+                <li><strong>Prompt:</strong> Ask a question (e.g., "What is written on the whiteboard?" or "Describe the
+                    architectural style").</li>
+                <li><strong>Analyze:</strong> The AI processes the image and returns a text description in seconds.</li>
+            </ol>
+        </section>
+
+        <!-- AutoML -->
+        <section id="automl">
+            <h2>6. AutoML (Automated Machine Learning)</h2>
+            <p>Not sure which algorithm to pick? The **AutoML** module runs a tournament.</p>
+            <p>It trains every available model (Random Forest, SVM, Regression, etc.) on your data and creates a
+                **Leaderboard** ranked by accuracy. This is the fastest way to find the best model.</p>
+        </section>
+
+        <!-- Algorithm Encyclopedia -->
+        <section id="algorithms">
+            <h2>Algorithm Encyclopedia</h2>
+            <p>A plain-english guide to the models available in Visio AI.</p>
+
+            <h3>Classification Algorithms (Predicting Categories)</h3>
+            <div class="card">
+                <h4>Logistic Regression <span class="tag tag-cls">Base</span></h4>
+                <p><strong>What is it?</strong> Despite the name, it's for classification. It draws a line (or plane) to
+                    separate two classes.<br>
+                    <strong>Use when:</strong> You need a simple, interpretable baseline (e.g., "Yes/No").
+                </p>
+            </div>
+
+            <div class="card">
+                <h4>Random Forest Classifier <span class="tag tag-cls">Advanced</span></h4>
+                <p><strong>What is it?</strong> Creates hundreds of "Decision Trees" (flowcharts) and averages their
+                    votes.<br>
+                    <strong>Use when:</strong> You want high accuracy and have complex data. It's very robust against
+                    overfitting.
+                </p>
+            </div>
+
+            <div class="card">
+                <h4>Support Vector Machine (SVM) <span class="tag tag-cls">Complex</span></h4>
+                <p><strong>What is it?</strong> Finds the widest possible "street" between two categories.<br>
+                    <strong>Use when:</strong> You have high-dimensional data (lots of features) and distinct margins.
+                </p>
+            </div>
+
+            <div class="card">
+                <h4>XGBoost <span class="tag tag-cls">State-of-the-Art</span></h4>
+                <p><strong>What is it?</strong> Extreme Gradient Boosting. Builds trees sequentially, correcting
+                    previous errors.<br>
+                    <strong>Use when:</strong> You need maximum accuracy. It is the gold standard for structured data.
+                </p>
+            </div>
+
+            <h3>Regression Algorithms (Predicting Numbers)</h3>
+            <div class="card">
+                <h4>Linear Regression <span class="tag tag-reg">Base</span></h4>
+                <p><strong>What is it?</strong> Draws a straight line through data points to predict a trend.<br>
+                    <strong>Use when:</strong> You expect a simple linear relationship (e.g., "As square footage goes
+                    up, price goes up").
+                </p>
+            </div>
+
+            <div class="card">
+                <h4>Decision Tree Regressor <span class="tag tag-reg">Intermediate</span></h4>
+                <p><strong>What is it?</strong> Splits data into smaller and smaller groups to find an average
+                    value.<br>
+                    <strong>Use when:</strong> Data has non-linear patterns (e.g., "Prices go up with size, but ONLY in
+                    this specific zipcode").
+                </p>
+            </div>
+        </section>
+
+        <!-- FAQ -->
+        <section id="faq">
+            <h2>FAQ & Troubleshooting</h2>
+
+            <div class="card">
+                <h4>Q: My model failed to train!</h4>
+                <p><strong>A:</strong> Did you clean your data? If you have blank cells (NaN), models will crash. Go to
+                    Data Loader -> Auto Clean.</p>
+            </div>
+
+            <div class="card">
+                <h4>Q: Why is "Pair Plot" slow?</h4>
+                <p><strong>A:</strong> A Pair Plot creates a grid of Every Column vs Every Column. If you have 20
+                    columns, that's 400 plots! Filter your data to 5-6 key columns first.</p>
+            </div>
+
+            <div class="card">
+                <h4>Q: Can I use my trained model elsewhere?</h4>
+                <p><strong>A:</strong> Yes! After training, click "Download PKL". This is a standard Python pickle file
+                    you can load in any other Python script using `joblib.load()`.</p>
+            </div>
+        </section>
+
+        <!-- Footer -->
+        <section id="about" style="margin-top: 5rem; border-top: 1px solid var(--border); padding-top: 2rem;">
+            <p style="font-size: 0.9rem; color: #64748B;">
+                <strong>Visio AI Enterprise v2.0</strong><br>
+                Built with Python & Streamlit.<br>
+                Open Source License.
+            </p>
+        </section>
+
+    </main>
+
+    <!-- Scripts -->
+    <script>
+        // Active Scroll Spy
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                const id = entry.target.getAttribute('id');
+                const link = document.querySelector(`.nav-link[href="#${id}"]`);
+                if (entry.isIntersecting && link) {
+                    document.querySelectorAll('.nav-link').forEach(l => l.classList.remove('active'));
+                    link.classList.add('active');
+                }
+            });
+        }, { rootMargin: '-20% 0px -60% 0px' });
+
+        document.querySelectorAll('section').forEach(section => {
+            observer.observe(section);
+        });
+    </script>
 </body>
+
 </html>
