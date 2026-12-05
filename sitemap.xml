@@ -2,57 +2,92 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
     <loc>https://jaiho-labs.onrender.com/</loc>
-    <lastmod>2026-01-13</lastmod>
+    <lastmod>2026-12-05</lastmod>
     <priority>1.00</priority>
   </url>
   <url>
     <loc>https://jaiho-labs.onrender.com/pages/about.html</loc>
-    <lastmod>2026-01-13</lastmod>
+    <lastmod>2026-12-05</lastmod>
     <priority>0.80</priority>
   </url>
   <url>
     <loc>https://jaiho-labs.onrender.com/pages/products.html</loc>
-    <lastmod>2026-01-13</lastmod>
+    <lastmod>2026-12-05</lastmod>
     <priority>0.80</priority>
   </url>
   <url>
     <loc>https://jaiho-labs.onrender.com/pages/research.html</loc>
-    <lastmod>2026-01-13</lastmod>
+    <lastmod>2026-12-05</lastmod>
     <priority>0.80</priority>
   </url>
   <url>
     <loc>https://jaiho-labs.onrender.com/pages/team.html</loc>
-    <lastmod>2026-01-13</lastmod>
+    <lastmod>2026-12-05</lastmod>
     <priority>0.80</priority>
   </url>
   <url>
     <loc>https://jaiho-labs.onrender.com/pages/career.html</loc>
-    <lastmod>2026-01-13</lastmod>
+    <lastmod>2026-12-05</lastmod>
     <priority>0.80</priority>
   </url>
   <url>
     <loc>https://jaiho-labs.onrender.com/pages/resources.html</loc>
-    <lastmod>2026-01-13</lastmod>
+    <lastmod>2026-12-05</lastmod>
     <priority>0.70</priority>
   </url>
   <url>
     <loc>https://jaiho-labs.onrender.com/pages/innovation_pipelines.html</loc>
-    <lastmod>2026-01-13</lastmod>
+    <lastmod>2026-12-05</lastmod>
     <priority>0.70</priority>
   </url>
   <url>
     <loc>https://jaiho-labs.onrender.com/pages/privacy.html</loc>
-    <lastmod>2026-01-13</lastmod>
+    <lastmod>2026-12-05</lastmod>
     <priority>0.50</priority>
   </url>
   <url>
     <loc>https://jaiho-labs.onrender.com/pages/terms.html</loc>
-    <lastmod>2026-01-13</lastmod>
+    <lastmod>2026-12-05</lastmod>
     <priority>0.50</priority>
   </url>
   <url>
     <loc>https://jaiho-labs.onrender.com/pages/cookies.html</loc>
-    <lastmod>2026-01-13</lastmod>
+    <lastmod>2026-12-05</lastmod>
     <priority>0.50</priority>
+  </url>
+  <url>
+    <loc>https://jaiho-labs.onrender.com/pages/products_resources/docs/docs.html</loc>
+    <lastmod>2026-12-05</lastmod>
+    <priority>0.75</priority>
+  </url>
+  <url>
+    <loc>https://jaiho-labs.onrender.com/pages/products_resources/docs/visio_ai_docs/visio_docs.html</loc>
+    <lastmod>2026-12-05</lastmod>
+    <priority>0.65</priority>
+  </url>
+  <url>
+    <loc>https://jaiho-labs.onrender.com/pages/products_resources/docs/visio_ai_docs/visio_about.html</loc>
+    <lastmod>2026-12-05</lastmod>
+    <priority>0.55</priority>
+  </url>
+  <url>
+    <loc>https://jaiho-labs.onrender.com/pages/products_resources/docs/visio_ai_docs/visio_helper.html</loc>
+    <lastmod>2026-12-05</lastmod>
+    <priority>0.55</priority>
+  </url>
+  <url>
+    <loc>https://jaiho-labs.onrender.com/pages/products_resources/learning_resources/learning_resources.html</loc>
+    <lastmod>2026-12-05</lastmod>
+    <priority>0.55</priority>
+  </url>
+  <url>
+    <loc>https://jaiho-labs.onrender.com/pages/products_resources/technical_whitepapers/technical_whitepapers.html</loc>
+    <lastmod>2026-12-05</lastmod>
+    <priority>0.55</priority>
+  </url>
+  <url>
+    <loc>https://jaiho-labs.onrender.com/pages/coming_soon_products/fission_ai.html</loc>
+    <lastmod>2026-12-05</lastmod>
+    <priority>0.45</priority>
   </url>
 </urlset>
