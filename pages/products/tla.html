@@ -1,0 +1,2302 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TLA — Transformer + Liquid + Adaptive Architecture | Jaiho Labs</title>
+  <meta name="description" content="TLA (Transformer + Liquid + Adaptive) is an experimental compact hybrid neural architecture for relational reasoning developed by Jaiho Labs (Researcher: Arshvir)." />
+  <meta name="author" content="Arshvir, Jaiho Labs" />
+  <meta property="og:title" content="TLA — Transformer + Liquid + Adaptive Architecture" />
+  <meta property="og:description" content="A hybrid neural architecture for relational reasoning exploring Transformer, Liquid Neural Network, and Adaptive Relational Equilibrium components." />
+  <meta property="og:type" content="website" />
+
+  <!-- Google Fonts: Newsreader (editorial serif), Inter (clean sans), JetBrains Mono (technical mono) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet" />
+
+  <style>
+    /* ==========================================================================
+       1. DESIGN TOKENS & RESET
+       ========================================================================== */
+    :root {
+      --bg-warm: #FAF9F6;
+      --bg-white: #FFFFFF;
+      --bg-subtle: #F3F4F6;
+      --text-primary: #0F172A;
+      --text-secondary: #475569;
+      --text-muted: #64748B;
+      --border: #E2E6EC;
+      --border-strong: #CBD5E1;
+
+      --accent-blue: #1D4ED8;
+      --accent-blue-soft: #EFF6FF;
+      --accent-blue-border: #BFDBFE;
+
+      --accent-teal: #0F766E;
+      --accent-teal-soft: #F0FDFA;
+      --accent-teal-border: #99F6E4;
+
+      --accent-amber: #B45309;
+      --accent-amber-soft: #FFFBEB;
+      --accent-amber-border: #FDE68A;
+
+      --font-serif: 'Newsreader', Georgia, Cambria, serif;
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+
+      --container-max: 1160px;
+      --nav-height: 70px;
+      --radius-sm: 6px;
+      --radius-md: 10px;
+      --radius-lg: 14px;
+      --shadow-subtle: 0 1px 3px rgba(15, 23, 42, 0.04), 0 1px 2px rgba(15, 23, 42, 0.02);
+      --shadow-card: 0 4px 20px rgba(15, 23, 42, 0.04);
+      --transition: 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      scroll-padding-top: var(--nav-height);
+      font-size: 16px;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      color: var(--text-primary);
+      background-color: var(--bg-warm);
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      overflow-x: hidden;
+    }
+
+    img, svg {
+      display: block;
+      max-width: 100%;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    button {
+      font-family: inherit;
+      cursor: pointer;
+      border: none;
+      background: none;
+    }
+
+    ul, ol {
+      list-style: none;
+    }
+
+    /* ==========================================================================
+       2. LAYOUT & TYPOGRAPHY UTILITIES
+       ========================================================================== */
+    .container {
+      width: 100%;
+      max-width: var(--container-max);
+      margin: 0 auto;
+      padding: 0 1.5rem;
+    }
+
+    .section {
+      padding: 5.5rem 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .section--white {
+      background-color: var(--bg-white);
+    }
+
+    .section--warm {
+      background-color: var(--bg-warm);
+    }
+
+    .section-header {
+      max-width: 720px;
+      margin-bottom: 3rem;
+    }
+
+    .section-eyebrow {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--accent-blue);
+      margin-bottom: 0.75rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .section-eyebrow::before {
+      content: '';
+      display: inline-block;
+      width: 18px;
+      height: 1px;
+      background-color: var(--accent-blue);
+    }
+
+    .section-title {
+      font-family: var(--font-serif);
+      font-size: clamp(2rem, 3.4vw, 2.75rem);
+      font-weight: 500;
+      line-height: 1.15;
+      letter-spacing: -0.02em;
+      color: var(--text-primary);
+      margin-bottom: 1rem;
+    }
+
+    .section-subtitle {
+      font-size: 1.05rem;
+      color: var(--text-secondary);
+      line-height: 1.7;
+    }
+
+    .mono {
+      font-family: var(--font-mono);
+    }
+
+    /* Status Badges */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      padding: 0.3rem 0.65rem;
+      border-radius: 999px;
+      border: 1px solid transparent;
+      white-space: nowrap;
+    }
+
+    .badge-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+    }
+
+    .badge--verified {
+      color: var(--accent-teal);
+      background-color: var(--accent-teal-soft);
+      border-color: var(--accent-teal-border);
+    }
+    .badge--verified .badge-dot {
+      background-color: var(--accent-teal);
+    }
+
+    .badge--planned {
+      color: var(--text-secondary);
+      background-color: var(--bg-subtle);
+      border-color: var(--border-strong);
+    }
+    .badge--planned .badge-dot {
+      background-color: var(--text-muted);
+    }
+
+    .badge--blue {
+      color: var(--accent-blue);
+      background-color: var(--accent-blue-soft);
+      border-color: var(--accent-blue-border);
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      font-size: 0.925rem;
+      font-weight: 500;
+      padding: 0.75rem 1.35rem;
+      border-radius: var(--radius-sm);
+      transition: all var(--transition);
+      white-space: nowrap;
+    }
+
+    .btn--primary {
+      background-color: var(--text-primary);
+      color: #FFFFFF;
+      border: 1px solid var(--text-primary);
+    }
+    .btn--primary:hover {
+      background-color: var(--accent-blue);
+      border-color: var(--accent-blue);
+      transform: translateY(-1px);
+    }
+
+    .btn--secondary {
+      background-color: var(--bg-white);
+      color: var(--text-primary);
+      border: 1px solid var(--border-strong);
+    }
+    .btn--secondary:hover {
+      border-color: var(--text-primary);
+      background-color: var(--bg-subtle);
+      transform: translateY(-1px);
+    }
+
+    .btn--sm {
+      padding: 0.5rem 0.95rem;
+      font-size: 0.85rem;
+    }
+
+    /* Scroll reveal animation */
+    .reveal {
+      opacity: 0;
+      transform: translateY(18px);
+      transition: opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1), transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* ==========================================================================
+       3. STICKY NAVIGATION BAR
+       ========================================================================== */
+    .navbar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      height: var(--nav-height);
+      background-color: rgba(250, 249, 246, 0.92);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .navbar__inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 100%;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.65rem;
+      font-family: var(--font-serif);
+      font-size: 1.35rem;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      color: var(--text-primary);
+    }
+
+    .brand__tag {
+      font-family: var(--font-mono);
+      font-size: 0.65rem;
+      font-weight: 500;
+      color: var(--text-muted);
+      border-left: 1px solid var(--border-strong);
+      padding-left: 0.65rem;
+      letter-spacing: 0.04em;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 1.75rem;
+    }
+
+    .nav-links a {
+      font-size: 0.88rem;
+      font-weight: 500;
+      color: var(--text-secondary);
+      transition: color var(--transition);
+      position: relative;
+      padding: 0.25rem 0;
+    }
+
+    .nav-links a:hover,
+    .nav-links a.active {
+      color: var(--text-primary);
+    }
+
+    .nav-links a.active::after {
+      content: '';
+      position: absolute;
+      bottom: -2px;
+      left: 0;
+      width: 100%;
+      height: 1.5px;
+      background-color: var(--accent-blue);
+    }
+
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .mobile-toggle {
+      display: none;
+      width: 40px;
+      height: 40px;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      color: var(--text-primary);
+      background-color: var(--bg-white);
+    }
+
+    /* Mobile Drawer */
+    .mobile-drawer {
+      display: none;
+      position: fixed;
+      top: var(--nav-height);
+      left: 0;
+      right: 0;
+      background-color: var(--bg-white);
+      border-bottom: 1px solid var(--border);
+      padding: 1.25rem 1.5rem 1.75rem;
+      box-shadow: 0 10px 25px rgba(15, 23, 42, 0.06);
+      z-index: 99;
+    }
+    .mobile-drawer.open {
+      display: block;
+    }
+    .mobile-drawer a {
+      display: block;
+      padding: 0.75rem 0;
+      font-size: 0.95rem;
+      font-weight: 500;
+      color: var(--text-secondary);
+      border-bottom: 1px solid var(--border);
+    }
+    .mobile-drawer a:last-of-type {
+      border-bottom: none;
+    }
+    .mobile-drawer .btn {
+      margin-top: 1rem;
+      width: 100%;
+    }
+
+    /* ==========================================================================
+       4. HERO SECTION
+       ========================================================================== */
+    .hero {
+      position: relative;
+      padding: 5.5rem 0 5rem;
+      background-color: var(--bg-warm);
+      border-bottom: 1px solid var(--border);
+      background-image:
+        radial-gradient(rgba(15, 23, 42, 0.09) 1px, transparent 1px);
+      background-size: 28px 28px;
+      overflow: hidden;
+    }
+
+    .hero::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(250, 249, 246, 0.4) 0%, rgba(250, 249, 246, 0.92) 100%);
+      pointer-events: none;
+    }
+
+    .hero__grid {
+      position: relative;
+      z-index: 1;
+      display: grid;
+      grid-template-columns: 1.12fr 0.88fr;
+      gap: 3.5rem;
+      align-items: center;
+    }
+
+    .hero__meta {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      color: var(--accent-teal);
+      font-weight: 500;
+      letter-spacing: 0.04em;
+      margin-bottom: 1rem;
+      display: inline-block;
+      background: var(--accent-teal-soft);
+      border: 1px solid var(--accent-teal-border);
+      padding: 0.25rem 0.65rem;
+      border-radius: 4px;
+    }
+
+    .hero__title {
+      font-family: var(--font-serif);
+      font-size: clamp(2.4rem, 4.5vw, 3.65rem);
+      font-weight: 500;
+      line-height: 1.08;
+      letter-spacing: -0.025em;
+      color: var(--text-primary);
+      margin-bottom: 0.85rem;
+    }
+
+    .hero__subtitle {
+      font-family: var(--font-sans);
+      font-size: clamp(1.1rem, 1.8vw, 1.35rem);
+      font-weight: 500;
+      color: var(--accent-blue);
+      margin-bottom: 1.25rem;
+      letter-spacing: -0.01em;
+    }
+
+    .hero__desc {
+      font-size: 1.04rem;
+      color: var(--text-secondary);
+      line-height: 1.72;
+      max-width: 560px;
+      margin-bottom: 1.75rem;
+    }
+
+    .hero__labels {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+      margin-bottom: 2.25rem;
+    }
+
+    .hero__label {
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      color: var(--text-primary);
+      background-color: var(--bg-white);
+      border: 1px solid var(--border-strong);
+      padding: 0.35rem 0.7rem;
+      border-radius: 4px;
+    }
+
+    .hero__actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.85rem;
+    }
+
+    /* Hero Abstract Neural Diagram Card */
+    .hero__visual {
+      background-color: var(--bg-white);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 1.5rem;
+      box-shadow: var(--shadow-card);
+    }
+
+    .hero__visual-caption {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      color: var(--text-muted);
+      border-top: 1px solid var(--border);
+      margin-top: 1rem;
+      padding-top: 0.75rem;
+    }
+
+    /* Subtle pulse animation for hero graph */
+    @keyframes flowDash {
+      to {
+        stroke-dashoffset: -40;
+      }
+    }
+    .flow-edge {
+      stroke-dasharray: 6 14;
+      animation: flowDash 3.6s linear infinite;
+    }
+    .flow-edge--slow {
+      stroke-dasharray: 5 18;
+      animation: flowDash 5.2s linear infinite;
+    }
+    @keyframes nodePulse {
+      0%, 100% { r: 6; opacity: 0.9; }
+      50% { r: 8.5; opacity: 0.45; }
+    }
+    .node-halo {
+      animation: nodePulse 3.4s ease-in-out infinite;
+    }
+
+    /* ==========================================================================
+       5. OVERVIEW / WHAT IS TLA?
+       ========================================================================== */
+    .overview-grid {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 3rem;
+      align-items: start;
+    }
+
+    .objectives-list {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    .objective-item {
+      display: grid;
+      grid-template-columns: 38px 1fr;
+      gap: 1rem;
+      align-items: start;
+      padding: 1.15rem 1.25rem;
+      background-color: var(--bg-warm);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      transition: border-color var(--transition);
+    }
+
+    .objective-item:hover {
+      border-color: var(--border-strong);
+    }
+
+    .objective-num {
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--accent-blue);
+      background-color: var(--accent-blue-soft);
+      border: 1px solid var(--accent-blue-border);
+      width: 34px;
+      height: 34px;
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .objective-item h3 {
+      font-size: 0.98rem;
+      font-weight: 600;
+      color: var(--text-primary);
+      margin-bottom: 0.25rem;
+    }
+
+    .objective-item p {
+      font-size: 0.9rem;
+      color: var(--text-secondary);
+      line-height: 1.55;
+    }
+
+    /* Example Card */
+    .example-card {
+      background-color: var(--bg-warm);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      box-shadow: var(--shadow-subtle);
+    }
+
+    .example-card__header {
+      padding: 1rem 1.35rem;
+      background-color: var(--bg-white);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .example-card__title {
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-primary);
+    }
+
+    .example-card__body {
+      padding: 1.5rem 1.35rem;
+    }
+
+    .example-label {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      margin-bottom: 0.5rem;
+    }
+
+    .token-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-bottom: 1.35rem;
+    }
+
+    .token {
+      font-family: var(--font-mono);
+      font-size: 0.86rem;
+      padding: 0.4rem 0.85rem;
+      background-color: var(--bg-white);
+      border: 1px solid var(--border-strong);
+      border-radius: 6px;
+      color: var(--text-primary);
+    }
+
+    .token--outlier {
+      background-color: var(--accent-teal-soft);
+      border-color: var(--accent-teal);
+      color: var(--accent-teal);
+      font-weight: 600;
+    }
+
+    .example-prediction {
+      background-color: var(--bg-white);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--accent-teal);
+      padding: 1rem 1.15rem;
+      border-radius: 0 6px 6px 0;
+      margin-bottom: 1.25rem;
+    }
+
+    .example-prediction strong {
+      font-family: var(--font-mono);
+      color: var(--accent-teal);
+      font-size: 0.95rem;
+    }
+
+    .example-reason {
+      font-size: 0.9rem;
+      color: var(--text-secondary);
+      line-height: 1.6;
+      margin-top: 0.4rem;
+    }
+
+    .example-note {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      border-top: 1px solid var(--border);
+      padding-top: 1rem;
+      line-height: 1.55;
+      font-style: italic;
+    }
+
+    /* ==========================================================================
+       6. ARCHITECTURE SECTION (INTERACTIVE)
+       ========================================================================== */
+    .arch-tabs {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 0.75rem;
+      margin-bottom: 1.75rem;
+    }
+
+    .arch-tab {
+      text-align: left;
+      padding: 1rem 1.1rem;
+      background-color: var(--bg-white);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      transition: all var(--transition);
+    }
+
+    .arch-tab:hover {
+      border-color: var(--border-strong);
+    }
+
+    .arch-tab.active {
+      border-color: var(--accent-blue);
+      background-color: var(--accent-blue-soft);
+      box-shadow: 0 0 0 1px var(--accent-blue);
+    }
+
+    .arch-tab__top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 0.4rem;
+    }
+
+    .arch-tab__code {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .arch-tab__name {
+      font-size: 0.88rem;
+      font-weight: 500;
+      color: var(--text-secondary);
+      line-height: 1.35;
+    }
+
+    .arch-stage {
+      background-color: var(--bg-white);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      margin-bottom: 3rem;
+      box-shadow: var(--shadow-card);
+    }
+
+    .arch-stage__grid {
+      display: grid;
+      grid-template-columns: 1.25fr 0.75fr;
+    }
+
+    .arch-diagram-wrap {
+      padding: 2rem;
+      border-right: 1px solid var(--border);
+      background-color: #FCFDFE;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .arch-diagram-wrap svg {
+      width: 100%;
+      height: auto;
+    }
+
+    .arch-spec {
+      padding: 2rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1.25rem;
+    }
+
+    .arch-spec__title {
+      font-family: var(--font-serif);
+      font-size: 1.55rem;
+      font-weight: 500;
+      color: var(--text-primary);
+      line-height: 1.25;
+    }
+
+    .arch-spec__desc {
+      font-size: 0.92rem;
+      color: var(--text-secondary);
+      line-height: 1.65;
+    }
+
+    .spec-list {
+      border-top: 1px solid var(--border);
+      padding-top: 1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.65rem;
+    }
+
+    .spec-list li {
+      font-size: 0.86rem;
+      color: var(--text-secondary);
+      display: flex;
+      align-items: flex-start;
+      gap: 0.55rem;
+      line-height: 1.5;
+    }
+
+    .spec-list li::before {
+      content: '▪';
+      color: var(--accent-blue);
+      font-size: 0.85rem;
+      line-height: 1.4;
+    }
+
+    .param-callout {
+      background-color: var(--bg-warm);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 0.9rem 1rem;
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      color: var(--text-primary);
+      line-height: 1.6;
+    }
+
+    .param-callout a {
+      color: var(--accent-blue);
+      text-decoration: underline;
+      text-underline-offset: 2px;
+    }
+
+    /* Comparison Overview Grid */
+    .compare-heading {
+      font-family: var(--font-serif);
+      font-size: 1.5rem;
+      font-weight: 500;
+      margin-bottom: 1.25rem;
+      color: var(--text-primary);
+    }
+
+    .compare-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 1rem;
+    }
+
+    .compare-card {
+      background-color: var(--bg-white);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 1.35rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+      transition: transform var(--transition), border-color var(--transition);
+    }
+
+    .compare-card:hover {
+      transform: translateY(-2px);
+      border-color: var(--border-strong);
+    }
+
+    .compare-card--active {
+      border-top: 3px solid var(--accent-teal);
+    }
+
+    .compare-card--planned {
+      border-top: 3px solid var(--border-strong);
+    }
+
+    .compare-card h4 {
+      font-size: 0.98rem;
+      font-weight: 600;
+      color: var(--text-primary);
+      line-height: 1.35;
+    }
+
+    .compare-card p {
+      font-size: 0.85rem;
+      color: var(--text-secondary);
+      line-height: 1.55;
+      flex: 1;
+    }
+
+    .compare-card__meta {
+      font-family: var(--font-mono);
+      font-size: 0.73rem;
+      color: var(--text-muted);
+      border-top: 1px solid var(--border);
+      padding-top: 0.75rem;
+    }
+
+    /* ==========================================================================
+       7. RESEARCH PRINCIPLES
+       ========================================================================== */
+    .principles-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1.25rem;
+    }
+
+    .principle-card {
+      background-color: var(--bg-warm);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 1.6rem;
+      transition: border-color var(--transition);
+    }
+
+    .principle-card:hover {
+      border-color: var(--accent-blue-border);
+    }
+
+    .principle-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 6px;
+      background-color: var(--bg-white);
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--accent-blue);
+      margin-bottom: 1rem;
+    }
+
+    .principle-card h3 {
+      font-size: 1.05rem;
+      font-weight: 600;
+      color: var(--text-primary);
+      margin-bottom: 0.5rem;
+    }
+
+    .principle-card p {
+      font-size: 0.9rem;
+      color: var(--text-secondary);
+      line-height: 1.65;
+    }
+
+    /* ==========================================================================
+       8. DATASET, TRAINING & EVALUATION
+       ========================================================================== */
+    .two-col-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 2rem;
+    }
+
+    .panel-card {
+      background-color: var(--bg-white);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 1.75rem;
+    }
+
+    .panel-card h3 {
+      font-family: var(--font-serif);
+      font-size: 1.38rem;
+      font-weight: 500;
+      color: var(--text-primary);
+      margin-bottom: 0.75rem;
+    }
+
+    .panel-card p {
+      font-size: 0.92rem;
+      color: var(--text-secondary);
+      line-height: 1.65;
+      margin-bottom: 1.15rem;
+    }
+
+    .data-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.55rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .data-list li {
+      font-size: 0.9rem;
+      color: var(--text-primary);
+      padding: 0.55rem 0.85rem;
+      background-color: var(--bg-warm);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+
+    .data-list li span.mono {
+      font-size: 0.7rem;
+      color: var(--text-muted);
+    }
+
+    .callout-note {
+      font-size: 0.84rem;
+      color: var(--text-secondary);
+      background-color: var(--bg-warm);
+      border-left: 3px solid var(--accent-blue);
+      padding: 0.85rem 1rem;
+      border-radius: 0 6px 6px 0;
+      line-height: 1.55;
+    }
+
+    /* Evaluation Chips Grid */
+    .eval-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1.5rem;
+    }
+
+    .eval-card {
+      background-color: var(--bg-warm);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 1.5rem;
+    }
+
+    .eval-card h3 {
+      font-size: 1rem;
+      font-weight: 600;
+      color: var(--text-primary);
+      margin-bottom: 1rem;
+      padding-bottom: 0.6rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .chip-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+    }
+
+    .chip {
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      color: var(--text-primary);
+      background-color: var(--bg-white);
+      border: 1px solid var(--border-strong);
+      padding: 0.32rem 0.62rem;
+      border-radius: 4px;
+    }
+
+    .eval-card__note {
+      margin-top: 1rem;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      line-height: 1.5;
+    }
+
+    /* ==========================================================================
+       9. ROADMAP TIMELINE
+       ========================================================================== */
+    .roadmap-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 1rem;
+    }
+
+    .milestone {
+      background-color: var(--bg-white);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 1.25rem;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      gap: 0.6rem;
+    }
+
+    .milestone--current {
+      border-color: var(--accent-teal);
+      background-color: var(--accent-teal-soft);
+    }
+
+    .milestone__num {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .milestone--current .milestone__num {
+      color: var(--accent-teal);
+    }
+
+    .milestone h4 {
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: var(--text-primary);
+      line-height: 1.35;
+      flex: 1;
+    }
+
+    /* ==========================================================================
+       10. DEVELOPMENT STATUS DASHBOARD
+       ========================================================================== */
+    .status-grid {
+      display: grid;
+      grid-template-columns: 0.95fr 1.05fr;
+      gap: 2rem;
+    }
+
+    .status-table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    .status-table tr {
+      border-bottom: 1px solid var(--border);
+    }
+
+    .status-table tr:last-child {
+      border-bottom: none;
+    }
+
+    .status-table td {
+      padding: 0.95rem 0.5rem;
+      font-size: 0.92rem;
+      vertical-align: middle;
+    }
+
+    .status-table td:last-child {
+      text-align: right;
+    }
+
+    .check-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.65rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .check-item {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      padding: 0.75rem 0.95rem;
+      background-color: var(--bg-warm);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      font-size: 0.9rem;
+      color: var(--text-primary);
+    }
+
+    .check-icon {
+      flex-shrink: 0;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background-color: var(--accent-teal-soft);
+      border: 1px solid var(--accent-teal-border);
+      color: var(--accent-teal);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.72rem;
+      font-weight: 700;
+    }
+
+    /* ==========================================================================
+       11. REPOSITORY / CTA SECTION
+       ========================================================================== */
+    .repo-box {
+      background-color: var(--bg-white);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-lg);
+      padding: 3.5rem 2.5rem;
+      text-align: center;
+      max-width: 820px;
+      margin: 0 auto;
+      box-shadow: var(--shadow-card);
+    }
+
+    .repo-box h2 {
+      font-family: var(--font-serif);
+      font-size: clamp(1.9rem, 3vw, 2.5rem);
+      font-weight: 500;
+      color: var(--text-primary);
+      margin-bottom: 1rem;
+    }
+
+    .repo-box p {
+      font-size: 1.02rem;
+      color: var(--text-secondary);
+      max-width: 580px;
+      margin: 0 auto 1.75rem;
+    }
+
+    .repo-meta {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      margin-bottom: 2rem;
+    }
+
+    /* ==========================================================================
+       12. FOOTER
+       ========================================================================== */
+    .footer {
+      background-color: var(--bg-white);
+      padding: 3.5rem 0 2.75rem;
+    }
+
+    .footer__top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      flex-wrap: wrap;
+      gap: 2rem;
+      padding-bottom: 2rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .footer__brand h3 {
+      font-family: var(--font-serif);
+      font-size: 1.25rem;
+      font-weight: 600;
+      color: var(--text-primary);
+      margin-bottom: 0.35rem;
+    }
+
+    .footer__brand p {
+      font-size: 0.88rem;
+      color: var(--text-secondary);
+      line-height: 1.6;
+    }
+
+    .footer__links {
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+      font-size: 0.88rem;
+      color: var(--text-secondary);
+    }
+
+    .footer__links a:hover {
+      color: var(--accent-blue);
+    }
+
+    .footer__bottom {
+      padding-top: 1.5rem;
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 1rem;
+      font-size: 0.84rem;
+      color: var(--text-muted);
+    }
+
+    .footer__tagline {
+      font-family: var(--font-serif);
+      font-style: italic;
+      color: var(--text-secondary);
+    }
+
+    /* ==========================================================================
+       13. RESPONSIVE BREAKPOINTS
+       ========================================================================== */
+    @media (max-width: 1024px) {
+      .hero__grid,
+      .overview-grid,
+      .arch-stage__grid,
+      .status-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .arch-diagram-wrap {
+        border-right: none;
+        border-bottom: 1px solid var(--border);
+      }
+
+      .arch-tabs,
+      .compare-grid,
+      .roadmap-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .principles-grid,
+      .eval-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (max-width: 768px) {
+      .nav-links,
+      .nav-actions {
+        display: none;
+      }
+
+      .mobile-toggle {
+        display: inline-flex;
+      }
+
+      .section {
+        padding: 4rem 0;
+      }
+
+      .hero {
+        padding: 3.5rem 0;
+      }
+
+      .two-col-grid,
+      .principles-grid,
+      .eval-grid,
+      .arch-tabs,
+      .compare-grid,
+      .roadmap-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .repo-box {
+        padding: 2.25rem 1.35rem;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ======================================================================
+       NAVIGATION BAR
+       ====================================================================== -->
+  <header class="navbar">
+    <div class="container navbar__inner">
+      <a href="#" class="brand" aria-label="TLA Home">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <rect x="2" y="2" width="20" height="20" rx="4" stroke="#0F172A" stroke-width="1.6"/>
+          <circle cx="8" cy="8" r="2" fill="#1D4ED8"/>
+          <circle cx="16" cy="8" r="2" fill="#0F766E"/>
+          <circle cx="12" cy="16" r="2.2" fill="#0F172A"/>
+          <line x1="9.6" y1="9.2" x2="11" y2="14.2" stroke="#475569" stroke-width="1.2"/>
+          <line x1="14.4" y1="9.2" x2="13" y2="14.2" stroke="#475569" stroke-width="1.2"/>
+          <line x1="10" y1="8" x2="14" y2="8" stroke="#1D4ED8" stroke-width="1.2"/>
+        </svg>
+        <span>TLA</span>
+        <span class="brand__tag">Jaiho Labs</span>
+      </a>
+
+      <nav class="nav-links" aria-label="Primary Navigation">
+        <a href="#overview">Overview</a>
+        <a href="#architecture">Architecture</a>
+        <a href="#research">Research</a>
+        <a href="#development">Development</a>
+        <a href="#documentation">Documentation</a>
+      </nav>
+
+      <div class="nav-actions">
+        <a href="https://github.com/avarshvir/TLA" target="_blank" rel="noopener noreferrer" class="btn btn--primary btn--sm">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.55 0-.27-.01-1.17-.02-2.12-3.2.69-3.88-1.36-3.88-1.36-.52-1.33-1.28-1.68-1.28-1.68-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.18 1.76 1.18 1.03 1.76 2.69 1.25 3.35.96.1-.74.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.68 0-1.25.45-2.28 1.18-3.08-.12-.29-.51-1.46.11-3.04 0 0 .97-.31 3.17 1.18a10.98 10.98 0 0 1 5.77 0c2.2-1.49 3.16-1.18 3.16-1.18.63 1.58.23 2.75.11 3.04.74.8 1.18 1.83 1.18 3.08 0 4.41-2.69 5.39-5.25 5.67.41.35.78 1.05.78 2.12 0 1.53-.01 2.76-.01 3.14 0 .31.21.67.8.55A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z"/>
+          </svg>
+          GitHub
+        </a>
+      </div>
+
+      <button class="mobile-toggle" id="mobileToggle" aria-label="Toggle Menu" aria-expanded="false">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <line x1="3" y1="6" x2="21" y2="6"/>
+          <line x1="3" y1="12" x2="21" y2="12"/>
+          <line x1="3" y1="18" x2="21" y2="18"/>
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- Mobile Navigation Drawer -->
+  <div class="mobile-drawer" id="mobileDrawer" aria-label="Mobile Navigation">
+    <a href="#overview">Overview</a>
+    <a href="#architecture">Architecture</a>
+    <a href="#research">Research</a>
+    <a href="#development">Development</a>
+    <a href="#documentation">Documentation</a>
+    <a href="https://github.com/avarshvir/TLA" target="_blank" rel="noopener noreferrer" class="btn btn--primary">
+      View GitHub Repository
+    </a>
+  </div>
+
+  <!-- ======================================================================
+       HERO SECTION
+       ====================================================================== -->
+  <section class="hero" id="top">
+    <div class="container hero__grid">
+      <div>
+        <span class="hero__meta">Jaiho Labs · Research Project</span>
+        <h1 class="hero__title">TLA — Transformer + Liquid + Adaptive</h1>
+        <p class="hero__subtitle">A Hybrid Neural Architecture for Relational Reasoning</p>
+        <p class="hero__desc">
+          TLA is an experimental compact hybrid neural architecture designed to understand relationships between textual concepts, discover group-level patterns and identify conceptual outliers.
+        </p>
+
+        <div class="hero__labels">
+          <span class="hero__label">Text-First Research</span>
+          <span class="hero__label">Hybrid Neural Architecture</span>
+          <span class="hero__label">Up to 100M Parameters</span>
+        </div>
+
+        <div class="hero__actions">
+          <a href="#architecture" class="btn btn--primary">Explore Architecture</a>
+          <a href="https://github.com/avarshvir/TLA" target="_blank" rel="noopener noreferrer" class="btn btn--secondary">
+            View GitHub Repository
+          </a>
+        </div>
+      </div>
+
+      <!-- Abstract Scientific Diagram -->
+      <div class="hero__visual" aria-label="Abstract diagram of relational attention and dynamic neural flow">
+        <svg viewBox="0 0 420 310" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <marker id="arrowBlue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+              <path d="M 0 0 L 10 5 L 0 10 z" fill="#1D4ED8"/>
+            </marker>
+          </defs>
+
+          <!-- Faint Coordinate Grid -->
+          <rect x="12" y="12" width="396" height="286" rx="8" fill="#FAF9F6" stroke="#E2E6EC"/>
+
+          <!-- Attention Arcs -->
+          <path d="M 80 155 Q 150 40 220 95" stroke="#CBD5E1" stroke-width="1.2"/>
+          <path d="M 80 155 Q 150 40 220 95" stroke="#1D4ED8" stroke-width="1.4" class="flow-edge"/>
+
+          <path d="M 80 155 Q 160 250 220 215" stroke="#CBD5E1" stroke-width="1.2"/>
+          <path d="M 80 155 Q 160 250 220 215" stroke="#0F766E" stroke-width="1.4" class="flow-edge--slow"/>
+
+          <path d="M 220 95 Q 290 155 220 215" stroke="#CBD5E1" stroke-width="1.2"/>
+          <path d="M 220 95 Q 315 80 340 155" stroke="#1D4ED8" stroke-width="1.4" class="flow-edge" marker-end="url(#arrowBlue)"/>
+          <path d="M 220 215 Q 315 230 340 155" stroke="#0F766E" stroke-width="1.4" class="flow-edge--slow"/>
+
+          <!-- Feedback Equilibrium Loop -->
+          <path d="M 340 155 C 375 55, 165 25, 80 155" stroke="#94A3B8" stroke-width="1" stroke-dasharray="4 4"/>
+
+          <!-- Direct Relational Edges -->
+          <line x1="80" y1="80" x2="220" y2="95" stroke="#CBD5E1" stroke-width="1.2"/>
+          <line x1="80" y1="230" x2="220" y2="215" stroke="#CBD5E1" stroke-width="1.2"/>
+          <line x1="80" y1="80" x2="80" y2="155" stroke="#E2E6EC" stroke-width="1.2"/>
+          <line x1="80" y1="155" x2="80" y2="230" stroke="#E2E6EC" stroke-width="1.2"/>
+          <line x1="220" y1="95" x2="220" y2="155" stroke="#1D4ED8" stroke-width="1.3" stroke-opacity="0.5"/>
+          <line x1="220" y1="155" x2="220" y2="215" stroke="#0F766E" stroke-width="1.3" stroke-opacity="0.5"/>
+          <line x1="220" y1="155" x2="340" y2="155" stroke="#0F172A" stroke-width="1.2"/>
+
+          <!-- Layer Labels -->
+          <text x="80" y="274" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="9" fill="#64748B">x₁..xₙ</text>
+          <text x="220" y="274" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="9" fill="#64748B">f(G)</text>
+          <text x="340" y="274" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="9" fill="#64748B">y*</text>
+
+          <!-- Input Nodes -->
+          <circle cx="80" cy="80" r="6" fill="#FFFFFF" stroke="#0F172A" stroke-width="1.6"/>
+          <circle cx="80" cy="155" r="7" fill="#1D4ED8" opacity="0.18" class="node-halo"/>
+          <circle cx="80" cy="155" r="5.5" fill="#1D4ED8"/>
+          <circle cx="80" cy="230" r="6" fill="#FFFFFF" stroke="#0F172A" stroke-width="1.6"/>
+
+          <!-- Relational / Liquid Nodes -->
+          <circle cx="220" cy="95" r="7.5" fill="#FFFFFF" stroke="#1D4ED8" stroke-width="2"/>
+          <circle cx="220" cy="155" r="9" fill="#0F172A"/>
+          <circle cx="220" cy="155" r="3" fill="#FFFFFF"/>
+          <circle cx="220" cy="215" r="7.5" fill="#FFFFFF" stroke="#0F766E" stroke-width="2"/>
+
+          <!-- Outlier Score Node -->
+          <circle cx="340" cy="155" r="10" fill="#0F766E" fill-opacity="0.15" stroke="#0F766E" stroke-width="1.8"/>
+          <circle cx="340" cy="155" r="4" fill="#0F766E"/>
+        </svg>
+        <div class="hero__visual-caption">
+          <span>FIG 1.0 — RELATIONAL STATE EXCHANGE</span>
+          <span>CONCEPTUAL SCHEMATIC</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======================================================================
+       WHAT IS TLA? (#overview)
+       ====================================================================== -->
+  <section class="section section--white" id="overview">
+    <div class="container">
+      <div class="section-header reveal">
+        <span class="section-eyebrow">01 · Overview</span>
+        <h2 class="section-title">What Is TLA?</h2>
+        <p class="section-subtitle">
+          TLA investigates how compact neural architectures can reason over sets of concepts—learning both shared structure and contextual deviation rather than relying solely on isolated token embeddings.
+        </p>
+      </div>
+
+      <div class="overview-grid">
+        <div class="objectives-list reveal">
+          <div class="objective-item">
+            <div class="objective-num">01</div>
+            <div>
+              <h3>Understand individual textual concepts</h3>
+              <p>Encode textual items into rich semantic representations capturing meaning and category context.</p>
+            </div>
+          </div>
+          <div class="objective-item">
+            <div class="objective-num">02</div>
+            <div>
+              <h3>Identify relationships between multiple concepts</h3>
+              <p>Compare items jointly within a group to detect semantic, taxonomic, and relational links.</p>
+            </div>
+          </div>
+          <div class="objective-item">
+            <div class="objective-num">03</div>
+            <div>
+              <h3>Discover the common pattern within a group</h3>
+              <p>Infer the latent consensus or shared rule that unifies the majority of elements in the input set.</p>
+            </div>
+          </div>
+          <div class="objective-item">
+            <div class="objective-num">04</div>
+            <div>
+              <h3>Identify an item that does not fit the group</h3>
+              <p>Score individual deviation relative to the inferred group pattern to isolate the conceptual outlier.</p>
+            </div>
+          </div>
+          <div class="objective-item">
+            <div class="objective-num">05</div>
+            <div>
+              <h3>Generalize to unfamiliar concepts and relationships</h3>
+              <p>Evaluate transfer to unseen concept families and novel relationship categories without memorization.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Structured Example Card -->
+        <aside class="example-card reveal" aria-label="Illustrative Odd-One-Out Example">
+          <div class="example-card__header">
+            <span class="example-card__title">Example Task · Odd-One-Out</span>
+            <span class="badge badge--blue">Initial Benchmark</span>
+          </div>
+          <div class="example-card__body">
+            <div class="example-label">Input Set</div>
+            <div class="token-row">
+              <span class="token">Apple</span>
+              <span class="token">Mango</span>
+              <span class="token">Banana</span>
+              <span class="token token--outlier">Carrot</span>
+            </div>
+
+            <div class="example-label">Predicted Outlier</div>
+            <div class="example-prediction">
+              <strong>Carrot</strong>
+              <p class="example-reason">
+                The other three are commonly classified as fruits, whereas carrot is commonly classified as a vegetable.
+              </p>
+            </div>
+
+            <p class="example-note">
+              Note: Odd-One-Out is the initial research task used to establish and test relational reasoning pipelines—not the entire future capability of the TLA architecture.
+            </p>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======================================================================
+       ARCHITECTURE SECTION (#architecture)
+       ====================================================================== -->
+  <section class="section section--warm" id="architecture">
+    <div class="container">
+      <div class="section-header reveal">
+        <span class="section-eyebrow">02 · Architecture</span>
+        <h2 class="section-title">Neural Architecture Candidates</h2>
+        <p class="section-subtitle">
+          TLA is structured as a controlled progression across four candidates—starting from a verified Transformer baseline and systematically investigating Liquid Neural Networks and Adaptive Relational Equilibrium.
+        </p>
+      </div>
+
+      <!-- Interactive Tabs -->
+      <div class="arch-tabs reveal" role="tablist" aria-label="Architecture Candidates">
+        <button class="arch-tab active" role="tab" aria-selected="true" data-candidate="A">
+          <div class="arch-tab__top">
+            <span class="arch-tab__code">Candidate A</span>
+            <span class="badge badge--verified"><span class="badge-dot"></span>Verified</span>
+          </div>
+          <div class="arch-tab__name">Transformer + all-MiniLM-L6-v2</div>
+        </button>
+
+        <button class="arch-tab" role="tab" aria-selected="false" data-candidate="B">
+          <div class="arch-tab__top">
+            <span class="arch-tab__code">Candidate B</span>
+            <span class="badge badge--planned"><span class="badge-dot"></span>Planned</span>
+          </div>
+          <div class="arch-tab__name">Transformer + Liquid Neural Network</div>
+        </button>
+
+        <button class="arch-tab" role="tab" aria-selected="false" data-candidate="C">
+          <div class="arch-tab__top">
+            <span class="arch-tab__code">Candidate C</span>
+            <span class="badge badge--planned"><span class="badge-dot"></span>Planned</span>
+          </div>
+          <div class="arch-tab__name">Transformer + AREM</div>
+        </button>
+
+        <button class="arch-tab" role="tab" aria-selected="false" data-candidate="D">
+          <div class="arch-tab__top">
+            <span class="arch-tab__code">Candidate D</span>
+            <span class="badge badge--planned"><span class="badge-dot"></span>Planned</span>
+          </div>
+          <div class="arch-tab__name">Complete TLA Hybrid</div>
+        </button>
+      </div>
+
+      <!-- Interactive Stage -->
+      <div class="arch-stage reveal" id="archStage">
+        <div class="arch-stage__grid">
+          <div class="arch-diagram-wrap" id="archDiagramContainer" aria-live="polite">
+            <!-- Rendered by Vanilla JS -->
+          </div>
+          <div class="arch-spec" id="archSpecContainer" aria-live="polite">
+            <!-- Rendered by Vanilla JS -->
+          </div>
+        </div>
+      </div>
+
+      <!-- Side-by-Side Comparison Overview -->
+      <h3 class="compare-heading reveal">Side-by-Side Candidate Comparison</h3>
+      <div class="compare-grid reveal">
+        <div class="compare-card compare-card--active">
+          <span class="badge badge--verified"><span class="badge-dot"></span>Implemented &amp; Verified</span>
+          <h4>Candidate A: Transformer + all-MiniLM-L6-v2</h4>
+          <p>Pretrained sentence encoder paired with a custom Group Transformer to model item relationships within a set.</p>
+          <div class="compare-card__meta">Encoder: ~22.7M · Total: ~26.34M params</div>
+        </div>
+
+        <div class="compare-card compare-card--planned">
+          <span class="badge badge--planned"><span class="badge-dot"></span>Planned</span>
+          <h4>Candidate B: Transformer + LNN</h4>
+          <p>Evaluates LTC and CfC continuous-time adaptive state processing compared against GRU and MLP baselines.</p>
+          <div class="compare-card__meta">Variants: LTC, CfC vs. GRU, MLP</div>
+        </div>
+
+        <div class="compare-card compare-card--planned">
+          <span class="badge badge--planned"><span class="badge-dot"></span>Planned</span>
+          <h4>Candidate C: Transformer + AREM</h4>
+          <p>Experimental proposal for pairwise analysis, leave-one-out representation, consistency estimation, and refinement.</p>
+          <div class="compare-card__meta">Module: Adaptive Relational Equilibrium</div>
+        </div>
+
+        <div class="compare-card compare-card--planned">
+          <span class="badge badge--planned"><span class="badge-dot"></span>Planned</span>
+          <h4>Candidate D: Complete TLA Hybrid</h4>
+          <p>Combines Transformer + AREM + LNN feedback loop for iterative relational refinement and dynamic exchange.</p>
+          <div class="compare-card__meta">Target Scale: Up to 100M params</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======================================================================
+       RESEARCH PRINCIPLES (#research)
+       ====================================================================== -->
+  <section class="section section--white" id="research">
+    <div class="container">
+      <div class="section-header reveal">
+        <span class="section-eyebrow">03 · Research Principles</span>
+        <h2 class="section-title">Scientific Design Standards</h2>
+        <p class="section-subtitle">
+          Core methodological constraints enforced across dataset construction, model architecture, and experimental evaluation.
+        </p>
+      </div>
+
+      <div class="principles-grid reveal">
+        <article class="principle-card">
+          <div class="principle-icon" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+              <polyline points="17 1 21 5 17 9"/>
+              <path d="M3 11V9a4 4 0 0 1 4-4h14"/>
+              <polyline points="7 23 3 19 7 15"/>
+              <path d="M21 13v2a4 4 0 0 1-4 4H3"/>
+            </svg>
+          </div>
+          <h3>Permutation Equivariance</h3>
+          <p>Changing the order of input items should not change the predicted outlier. The architecture supports variable group sizes, initially 3–8 items.</p>
+        </article>
+
+        <article class="principle-card">
+          <div class="principle-icon" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+            </svg>
+          </div>
+          <h3>Zero-Leakage Evaluation</h3>
+          <p>Training and test splits are strictly separated by concept families and relationship categories to measure generalization honestly.</p>
+        </article>
+
+        <article class="principle-card">
+          <div class="principle-icon" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+              <circle cx="11" cy="11" r="8"/>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+            </svg>
+          </div>
+          <h3>Surface-Bias Verification</h3>
+          <p>Automated checks verify that models do not exploit superficial shortcuts such as word length, character count, or formatting artifacts.</p>
+        </article>
+
+        <article class="principle-card">
+          <div class="principle-icon" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+              <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>
+            </svg>
+          </div>
+          <h3>Computational Efficiency</h3>
+          <p>Prioritizes compact architecture configurations designed for efficient training and inference within modest hardware budgets.</p>
+        </article>
+
+        <article class="principle-card">
+          <div class="principle-icon" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+              <polyline points="14 2 14 8 20 8"/>
+              <line x1="8" y1="13" x2="16" y2="13"/>
+              <line x1="8" y1="17" x2="13" y2="17"/>
+            </svg>
+          </div>
+          <h3>Reproducibility</h3>
+          <p>Relies on documented configurations, resumable checkpoints, fixed random seeds, and structured evaluation reports.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======================================================================
+       DATASET & TRAINING
+       ====================================================================== -->
+  <section class="section section--warm">
+    <div class="container">
+      <div class="section-header reveal">
+        <span class="section-eyebrow">04 · Data &amp; Infrastructure</span>
+        <h2 class="section-title">Dataset Sources &amp; Training Environment</h2>
+        <p class="section-subtitle">
+          The first version of TLA is entirely text-based, built on curated knowledge graphs, benchmark resources, and resumable cloud GPU workflows.
+        </p>
+      </div>
+
+      <div class="two-col-grid reveal">
+        <div class="panel-card">
+          <h3>Research Data Sources</h3>
+          <p>The following resources inform dataset design and evaluation:</p>
+          <ul class="data-list">
+            <li><span>WordNet</span><span class="mono">Lexical DB</span></li>
+            <li><span>ConceptNet</span><span class="mono">Knowledge Graph</span></li>
+            <li><span>Odd-Man-Out (EMNLP 2018)</span><span class="mono">Research Dataset</span></li>
+            <li><span>SOMO</span><span class="mono">Dataset Resource</span></li>
+            <li><span>THINGS Similarity</span><span class="mono">Human Judgments</span></li>
+            <li><span>Synthetic &amp; Human-Annotated Sets</span><span class="mono">Curated Examples</span></li>
+          </ul>
+          <div class="callout-note">
+            These sources have different data formats and purposes. They are not all directly interchangeable textual Odd-One-Out datasets.
+          </div>
+        </div>
+
+        <div class="panel-card">
+          <h3>Training Environment</h3>
+          <p>Designed for reproducible, interruption-resilient experimentation on accessible GPU hardware:</p>
+          <ul class="data-list">
+            <li><span>Framework</span><span class="mono">PyTorch</span></li>
+            <li><span>Compute</span><span class="mono">Google Colab Free GPU</span></li>
+            <li><span>Precision</span><span class="mono">FP16 (where supported)</span></li>
+            <li><span>Storage</span><span class="mono">Google Drive Persistent</span></li>
+            <li><span>Checkpointing</span><span class="mono">Resumable State</span></li>
+          </ul>
+          <div class="callout-note">
+            Checkpoints save model weights, optimizer state, scheduler state, training progress, and random states so training can resume reliably after a Colab session ends. No final training accuracy or completed run is claimed here.
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======================================================================
+       EVALUATION & OPTIMIZATION
+       ====================================================================== -->
+  <section class="section section--white">
+    <div class="container">
+      <div class="section-header reveal">
+        <span class="section-eyebrow">05 · Methodology</span>
+        <h2 class="section-title">Evaluation &amp; Optimization</h2>
+        <p class="section-subtitle">
+          Rigorous evaluation goes beyond top-line accuracy to inspect calibration, robustness, unseen relationship transfer, and runtime efficiency.
+        </p>
+      </div>
+
+      <div class="eval-grid reveal">
+        <div class="eval-card">
+          <h3>Evaluation Metrics</h3>
+          <div class="chip-group">
+            <span class="chip">Top-1 Accuracy</span>
+            <span class="chip">Macro F1</span>
+            <span class="chip">Precision</span>
+            <span class="chip">Recall</span>
+            <span class="chip">Balanced Accuracy</span>
+            <span class="chip">Matthews Corr. Coeff.</span>
+            <span class="chip">Expected Calibration Error</span>
+            <span class="chip">Inference Latency</span>
+            <span class="chip">Model Size</span>
+            <span class="chip">Peak RAM &amp; VRAM</span>
+          </div>
+        </div>
+
+        <div class="eval-card">
+          <h3>Evaluation Categories</h3>
+          <div class="chip-group">
+            <span class="chip">Familiar concepts</span>
+            <span class="chip">Unseen concepts</span>
+            <span class="chip">Unseen relationships</span>
+            <span class="chip">Difficult examples</span>
+            <span class="chip">Ambiguous examples</span>
+            <span class="chip">Robustness tests</span>
+          </div>
+        </div>
+
+        <div class="eval-card">
+          <h3>Optimization Under Investigation</h3>
+          <div class="chip-group">
+            <span class="chip">Quantization</span>
+            <span class="chip">Structured pruning</span>
+            <span class="chip">Knowledge distillation</span>
+            <span class="chip">Low-rank factorization</span>
+            <span class="chip">ONNX Runtime</span>
+          </div>
+          <p class="eval-card__note">
+            All compression and runtime optimizations must preserve predictive performance.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======================================================================
+       RESEARCH ROADMAP
+       ====================================================================== -->
+  <section class="section section--warm">
+    <div class="container">
+      <div class="section-header reveal">
+        <span class="section-eyebrow">06 · Roadmap</span>
+        <h2 class="section-title">Research Roadmap</h2>
+        <p class="section-subtitle">
+          A staged experimental plan progressing from foundational baseline verification toward full hybrid relational reasoning.
+        </p>
+      </div>
+
+      <div class="roadmap-grid reveal">
+        <div class="milestone milestone--current">
+          <span class="milestone__num">MILESTONE 01</span>
+          <h4>Literature Review and Problem Definition</h4>
+          <span class="badge badge--verified"><span class="badge-dot"></span>Active</span>
+        </div>
+        <div class="milestone milestone--current">
+          <span class="milestone__num">MILESTONE 02</span>
+          <h4>Dataset Development</h4>
+          <span class="badge badge--verified"><span class="badge-dot"></span>Active</span>
+        </div>
+        <div class="milestone milestone--current">
+          <span class="milestone__num">MILESTONE 03</span>
+          <h4>Transformer Baseline</h4>
+          <span class="badge badge--verified"><span class="badge-dot"></span>Verified</span>
+        </div>
+        <div class="milestone">
+          <span class="milestone__num">MILESTONE 04</span>
+          <h4>LNN Experiments</h4>
+          <span class="badge badge--planned"><span class="badge-dot"></span>Planned</span>
+        </div>
+        <div class="milestone">
+          <span class="milestone__num">MILESTONE 05</span>
+          <h4>AREM Development</h4>
+          <span class="badge badge--planned"><span class="badge-dot"></span>Planned</span>
+        </div>
+        <div class="milestone">
+          <span class="milestone__num">MILESTONE 06</span>
+          <h4>Complete Hybrid Architecture</h4>
+          <span class="badge badge--planned"><span class="badge-dot"></span>Planned</span>
+        </div>
+        <div class="milestone">
+          <span class="milestone__num">MILESTONE 07</span>
+          <h4>Evaluation and Ablation Studies</h4>
+          <span class="badge badge--planned"><span class="badge-dot"></span>Planned</span>
+        </div>
+        <div class="milestone">
+          <span class="milestone__num">MILESTONE 08</span>
+          <h4>Optimization and Deployment</h4>
+          <span class="badge badge--planned"><span class="badge-dot"></span>Planned</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======================================================================
+       DEVELOPMENT STATUS (#development)
+       ====================================================================== -->
+  <section class="section section--white" id="development">
+    <div class="container">
+      <div class="section-header reveal">
+        <span class="section-eyebrow">07 · Development Status</span>
+        <h2 class="section-title">Implementation &amp; Verification</h2>
+        <p class="section-subtitle">
+          Transparent status tracking distinguishing implemented infrastructure checks from planned experimental training.
+        </p>
+      </div>
+
+      <div class="status-grid reveal">
+        <div class="panel-card">
+          <h3>Architecture Status</h3>
+          <table class="status-table" aria-label="Architecture Candidate Status">
+            <tbody>
+              <tr>
+                <td><strong>Candidate A</strong><br/><span class="mono" style="font-size:0.74rem;color:var(--text-muted);">Transformer + all-MiniLM-L6-v2</span></td>
+                <td><span class="badge badge--verified"><span class="badge-dot"></span>Implemented &amp; Verified</span></td>
+              </tr>
+              <tr>
+                <td><strong>Candidate B</strong><br/><span class="mono" style="font-size:0.74rem;color:var(--text-muted);">Transformer + Liquid Neural Network</span></td>
+                <td><span class="badge badge--planned"><span class="badge-dot"></span>Planned</span></td>
+              </tr>
+              <tr>
+                <td><strong>Candidate C</strong><br/><span class="mono" style="font-size:0.74rem;color:var(--text-muted);">Transformer + AREM</span></td>
+                <td><span class="badge badge--planned"><span class="badge-dot"></span>Planned</span></td>
+              </tr>
+              <tr>
+                <td><strong>Candidate D</strong><br/><span class="mono" style="font-size:0.74rem;color:var(--text-muted);">Complete TLA Hybrid</span></td>
+                <td><span class="badge badge--planned"><span class="badge-dot"></span>Planned</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="panel-card">
+          <h3>Phase 0 Verification Checklist</h3>
+          <ul class="check-list">
+            <li class="check-item"><span class="check-icon">✓</span>Starter dataset generation verified.</li>
+            <li class="check-item"><span class="check-icon">✓</span>Surface-bias sanity check passed.</li>
+            <li class="check-item"><span class="check-icon">✓</span>Checkpoint recovery tested.</li>
+            <li class="check-item"><span class="check-icon">✓</span>Candidate A forward pass verified on NVIDIA Tesla T4.</li>
+            <li class="check-item"><span class="check-icon">✓</span>Permutation equivariance verified.</li>
+          </ul>
+          <div class="callout-note">
+            These checks verify system correctness and pipeline integrity, not final prediction accuracy.
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======================================================================
+       DOCUMENTATION & REPOSITORY (#documentation)
+       ====================================================================== -->
+  <section class="section section--warm" id="documentation">
+    <div class="container">
+      <div class="repo-box reveal">
+        <span class="section-eyebrow" style="justify-content:center;">08 · Open Research</span>
+        <h2>Explore the Research. Follow the Development.</h2>
+        <p>
+          TLA is an open research project developed by Jaiho Labs. Explore its architecture, implementation, experiments and ongoing development.
+        </p>
+        <div class="repo-meta">
+          <span class="badge badge--blue">License: Apache License 2.0</span>
+          <span class="badge badge--planned">github.com/avarshvir/TLA</span>
+        </div>
+        <a href="https://github.com/avarshvir/TLA" target="_blank" rel="noopener noreferrer" class="btn btn--primary">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.55 0-.27-.01-1.17-.02-2.12-3.2.69-3.88-1.36-3.88-1.36-.52-1.33-1.28-1.68-1.28-1.68-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.18 1.76 1.18 1.03 1.76 2.69 1.25 3.35.96.1-.74.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.68 0-1.25.45-2.28 1.18-3.08-.12-.29-.51-1.46.11-3.04 0 0 .97-.31 3.17 1.18a10.98 10.98 0 0 1 5.77 0c2.2-1.49 3.16-1.18 3.16-1.18.63 1.58.23 2.75.11 3.04.74.8 1.18 1.83 1.18 3.08 0 4.41-2.69 5.39-5.25 5.67.41.35.78 1.05.78 2.12 0 1.53-.01 2.76-.01 3.14 0 .31.21.67.8.55A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z"/>
+          </svg>
+          View Repository on GitHub
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======================================================================
+       FOOTER
+       ====================================================================== -->
+  <footer class="footer">
+    <div class="container">
+      <div class="footer__top">
+        <div class="footer__brand">
+          <h3>TLA — Transformer + Liquid + Adaptive</h3>
+          <p>Developed by Jaiho Labs. Researcher: Arshvir.</p>
+          <p class="mono" style="font-size:0.76rem;color:var(--text-muted);margin-top:0.25rem;">License: Apache-2.0</p>
+        </div>
+
+        <div class="footer__links">
+          <a href="#overview">Overview</a>
+          <a href="#architecture">Architecture</a>
+          <a href="#research">Research Principles</a>
+          <a href="#development">Development Status</a>
+          <a href="https://github.com/avarshvir/TLA" target="_blank" rel="noopener noreferrer">GitHub Repository</a>
+        </div>
+      </div>
+
+      <div class="footer__bottom">
+        <p class="footer__tagline">"Exploring compact neural architectures for relational intelligence."</p>
+        <p class="mono" style="font-size:0.76rem;">© 2026 Jaiho Labs · TLA Research</p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ======================================================================
+       VANILLA JAVASCRIPT (ES6+)
+       ====================================================================== -->
+  <script>
+    (function () {
+      'use strict';
+
+      /* ----------------------------------------------------------------------
+         1. Architecture Candidate Data & Custom SVG Diagrams
+         ---------------------------------------------------------------------- */
+      const CANDIDATES = {
+        A: {
+          title: 'Candidate A — Transformer + all-MiniLM-L6-v2',
+          badgeHtml: '<span class="badge badge--verified"><span class="badge-dot"></span>Implemented &amp; Verified</span>',
+          description:
+            'TLA currently combines the pretrained all-MiniLM-L6-v2 sentence encoder with a custom Group Transformer. The encoder converts textual items into semantic vector representations, and the Group Transformer processes the item representations jointly to learn relationships within the group.',
+          bullets: [
+            'Pretrained sentence embedding model (6 Transformer layers)',
+            '384-dimensional embeddings for semantic similarity & clustering',
+            'Custom Group Transformer captures cross-item group context',
+            'Forward pass verified on NVIDIA Tesla T4 with permutation equivariance'
+          ],
+          callout:
+            '<strong>Parameter Count Distinction:</strong> Pretrained <code>all-MiniLM-L6-v2</code> encoder ≈ <strong>22.7M</strong> parameters. Complete Candidate A implementation (encoder + Group Transformer + scoring head) ≈ <strong>26.34M</strong> parameters.<br/><a href="https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2" target="_blank" rel="noopener noreferrer">Official Hugging Face model card →</a>',
+          svg: `
+            <svg viewBox="0 0 600 250" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <marker id="arrA" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                  <path d="M 0 0 L 10 5 L 0 10 z" fill="#475569"/>
+                </marker>
+              </defs>
+              <rect x="16" y="75" width="108" height="100" rx="8" fill="#FAF9F6" stroke="#CBD5E1" stroke-width="1.5"/>
+              <text x="70" y="106" text-anchor="middle" font-family="Inter, sans-serif" font-size="11" font-weight="600" fill="#0F172A">Input Set</text>
+              <text x="70" y="128" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="9.5" fill="#475569">Apple · Mango</text>
+              <text x="70" y="143" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="9.5" fill="#475569">Banana · Carrot</text>
+              <text x="70" y="162" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="8.5" fill="#64748B">N = 3..8 items</text>
+
+              <line x1="124" y1="125" x2="152" y2="125" stroke="#475569" stroke-width="1.5" marker-end="url(#arrA)"/>
+
+              <rect x="158" y="65" width="136" height="120" rx="8" fill="#EFF6FF" stroke="#1D4ED8" stroke-width="1.6"/>
+              <text x="226" y="96" text-anchor="middle" font-family="Inter, sans-serif" font-size="11" font-weight="600" fill="#1D4ED8">all-MiniLM-L6-v2</text>
+              <text x="226" y="116" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="9" fill="#0F172A">6 Transformer Layers</text>
+              <text x="226" y="133" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="9" fill="#475569">384-dim Embeddings</text>
+              <rect x="184" y="148" width="84" height="22" rx="4" fill="#FFFFFF" stroke="#BFDBFE"/>
+              <text x="226" y="163" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="8.5" font-weight="600" fill="#1D4ED8">~22.7M params</text>
+
+              <line x1="294" y1="125" x2="322" y2="125" stroke="#475569" stroke-width="1.5" marker-end="url(#arrA)"/>
+
+              <rect x="328" y="65" width="128" height="120" rx="8" fill="#F0FDFA" stroke="#0F766E" stroke-width="1.6"/>
+              <text x="392" y="100" text-anchor="middle" font-family="Inter, sans-serif" font-size="11" font-weight="600" fill="#0F766E">Group Transformer</text>
+              <text x="392" y="121" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="9" fill="#0F172A">Self-Attention</text>
+              <text x="392" y="137" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="9" fill="#475569">Permutation Equiv.</text>
+              <text x="392" y="162" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="8.5" fill="#0F766E">Custom TLA Block</text>
+
+              <line x1="456" y1="125" x2="484" y2="125" stroke="#475569" stroke-width="1.5" marker-end="url(#arrA)"/>
+
+              <rect x="490" y="80" width="94" height="90" rx="8" fill="#0F172A"/>
+              <text x="537" y="114" text-anchor="middle" font-family="Inter, sans-serif" font-size="11" font-weight="600" fill="#FFFFFF">Outlier</text>
+              <text x="537" y="130" text-anchor="middle" font-family="Inter, sans-serif" font-size="11" font-weight="600" fill="#FFFFFF">Head</text>
+              <text x="537" y="152" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="8.5" fill="#94A3B8">Softmax(N)</text>
+
+              <text x="300" y="228" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="9.5" fill="#64748B">TOTAL CANDIDATE A IMPLEMENTATION: ~26.34M PARAMETERS</text>
+            </svg>
+          `
+        },
+        B: {
+          title: 'Candidate B — Transformer + Liquid Neural Network',
+          badgeHtml: '<span class="badge badge--planned"><span class="badge-dot"></span>Planned</span>',
+          description:
+            'This planned experiment investigates integrating Liquid Neural Networks into the architecture to test whether adaptive internal state processing improves relational reasoning over static feedforward blocks.',
+          bullets: [
+            'Variant 1: LTC (Liquid Time-Constant Networks)',
+            'Variant 2: CfC (Closed-form Continuous-time Networks)',
+            'Controlled comparison against GRU and MLP baseline alternatives',
+            'Evaluates accuracy, stability, calibration, and inference latency'
+          ],
+          callout:
+            '<strong>Status:</strong> Planned experimental track. No trained Candidate B checkpoint or accuracy metric is reported yet.',
+          svg: `
+            <svg viewBox="0 0 600 250" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <marker id="arrB" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                  <path d="M 0 0 L 10 5 L 0 10 z" fill="#475569"/>
+                </marker>
+              </defs>
+              <rect x="20" y="80" width="120" height="90" rx="8" fill="#EFF6FF" stroke="#1D4ED8" stroke-width="1.5"/>
+              <text x="80" y="118" text-anchor="middle" font-family="Inter, sans-serif" font-size="11" font-weight="600" fill="#1D4ED8">Text Encoder</text>
+              <text x="80" y="138" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="9" fill="#475569">+ Embeddings</text>
+
+              <line x1="140" y1="125" x2="170" y2="125" stroke="#475569" stroke-width="1.5" marker-end="url(#arrB)"/>
+
+              <rect x="176" y="75" width="124" height="100" rx="8" fill="#FAF9F6" stroke="#0F172A" stroke-width="1.5"/>
+              <text x="238" y="118" text-anchor="middle" font-family="Inter, sans-serif" font-size="11" font-weight="600" fill="#0F172A">Group</text>
+              <text x="238" y="134" text-anchor="middle" font-family="Inter, sans-serif" font-size="11" font-weight="600" fill="#0F172A">Transformer</text>
+
+              <line x1="300" y1="125" x2="330" y2="125" stroke="#475569" stroke-width="1.5" marker-end="url(#arrB)"/>
+
+              <rect x="336" y="55" width="136" height="140" rx="8" fill="#FFFBEB" stroke="#B45309" stroke-width="1.6" stroke-dasharray="5 3"/>
+              <text x="404" y="88" text-anchor="middle" font-family="Inter, sans-serif" font-size="11" font-weight="600" fill="#B45309">Liquid Block (LNN)</text>
+              <rect x="356" y="102" width="96" height="24" rx="4" fill="#FFFFFF" stroke="#FDE68A"/>
+              <text x="404" y="118" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="9" fill="#0F172A">LTC / CfC</text>
+              <text x="404" y="148" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="8.5" fill="#64748B">vs. GRU / MLP</text>
+              <text x="404" y="164" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="8.5" fill="#B45309">Adaptive State</text>
+
+              <line x1="472" y1="125" x2="498" y2="125" stroke="#475569" stroke-width="1.5" marker-end="url(#arrB)"/>
+
+              <rect x="504" y="80" width="80" height="90" rx="8" fill="#0F172A"/>
+              <text x="544" y="120" text-anchor="middle" font-family="Inter, sans-serif" font-size="11" font-weight="600" fill="#FFFFFF">Outlier</text>
+              <text x="544" y="136" text-anchor="middle" font-family="Inter, sans-serif" font-size="11" font-weight="600" fill="#FFFFFF">Head</text>
+
+              <text x="300" y="228" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="9.5" fill="#64748B">PLANNED EXPERIMENT — ADAPTIVE CONTINUOUS-TIME STATE PROCESSING</text>
+            </svg>
+          `
+        },
+        C: {
+          title: 'Candidate C — Transformer + AREM',
+          badgeHtml: '<span class="badge badge--planned"><span class="badge-dot"></span>Planned</span>',
+          description:
+            'AREM (Adaptive Relational Equilibrium Module) is our proposed experimental research component designed to explicitly model group consensus and individual item deviation.',
+          bullets: [
+            'Pairwise relationship analysis across set elements',
+            'Leave-one-out group representation estimation',
+            'Group-level consistency estimation',
+            'Individual deviation scoring & relational refinement'
+          ],
+          callout:
+            '<strong>Research Proposal:</strong> AREM is presented as an experimental research proposal, not an already validated novel architecture.',
+          svg: `
+            <svg viewBox="0 0 600 250" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <marker id="arrC" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                  <path d="M 0 0 L 10 5 L 0 10 z" fill="#475569"/>
+                </marker>
+              </defs>
+              <rect x="20" y="80" width="112" height="90" rx="8" fill="#EFF6FF" stroke="#1D4ED8" stroke-width="1.5"/>
+              <text x="76" y="118" text-anchor="middle" font-family="Inter, sans-serif" font-size="11" font-weight="600" fill="#1D4ED8">Text Encoder</text>
+              <text x="76" y="138" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="9" fill="#475569">+ Embeddings</text>
+
+              <line x1="132" y1="125" x2="158" y2="125" stroke="#475569" stroke-width="1.5" marker-end="url(#arrC)"/>
+
+              <rect x="164" y="75" width="114" height="100" rx="8" fill="#FAF9F6" stroke="#0F172A" stroke-width="1.5"/>
+              <text x="221" y="118" text-anchor="middle" font-family="Inter, sans-serif" font-size="11" font-weight="600" fill="#0F172A">Group</text>
+              <text x="221" y="134" text-anchor="middle" font-family="Inter, sans-serif" font-size="11" font-weight="600" fill="#0F172A">Transformer</text>
+
+              <line x1="278" y1="125" x2="304" y2="125" stroke="#475569" stroke-width="1.5" marker-end="url(#arrC)"/>
+
+              <rect x="310" y="45" width="168" height="160" rx="8" fill="#F0FDFA" stroke="#0F766E" stroke-width="1.6" stroke-dasharray="5 3"/>
+              <text x="394" y="73" text-anchor="middle" font-family="Inter, sans-serif" font-size="11" font-weight="600" fill="#0F766E">AREM (Proposed)</text>
+              <text x="394" y="96" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="8.5" fill="#0F172A">• Pairwise Relations</text>
+              <text x="394" y="116" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="8.5" fill="#0F172A">• Leave-One-Out Group</text>
+              <text x="394" y="136" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="8.5" fill="#0F172A">• Consistency Estimate</text>
+              <text x="394" y="156" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="8.5" fill="#0F172A">• Deviation Scoring</text>
+              <text x="394" y="176" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="8.5" fill="#0F766E">• Relational Refinement</text>
+
+              <line x1="478" y1="125" x2="500" y2="125" stroke="#475569" stroke-width="1.5" marker-end="url(#arrC)"/>
+
+              <rect x="506" y="80" width="78" height="90" rx="8" fill="#0F172A"/>
+              <text x="545" y="120" text-anchor="middle" font-family="Inter, sans-serif" font-size="11" font-weight="600" fill="#FFFFFF">Outlier</text>
+              <text x="545" y="136" text-anchor="middle" font-family="Inter, sans-serif" font-size="11" font-weight="600" fill="#FFFFFF">Head</text>
+
+              <text x="300" y="228" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="9.5" fill="#64748B">PLANNED PROPOSAL — ADAPTIVE RELATIONAL EQUILIBRIUM MODULE</text>
+            </svg>
+          `
+        },
+        D: {
+          title: 'Candidate D — Complete TLA Hybrid',
+          badgeHtml: '<span class="badge badge--planned"><span class="badge-dot"></span>Planned</span>',
+          description:
+            'The proposed full hybrid architecture combines the Group Transformer, AREM, and an LNN feedback loop to investigate iterative relational refinement and dynamic information exchange.',
+          bullets: [
+            'Integrates Transformer + AREM + LNN in a coupled feedback loop',
+            'Explores iterative convergence toward consistent group patterns',
+            'Designed to remain compact (target scale: up to 100M parameters)',
+            'Dependent on ablation results from Candidates A, B, and C'
+          ],
+          callout:
+            '<strong>Status:</strong> Planned long-term architecture target pending completion of baseline and component ablation experiments.',
+          svg: `
+            <svg viewBox="0 0 600 250" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <marker id="arrD" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                  <path d="M 0 0 L 10 5 L 0 10 z" fill="#475569"/>
+                </marker>
+                <marker id="arrTeal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                  <path d="M 0 0 L 10 5 L 0 10 z" fill="#0F766E"/>
+                </marker>
+              </defs>
+              <rect x="20" y="75" width="110" height="80" rx="8" fill="#EFF6FF" stroke="#1D4ED8" stroke-width="1.5"/>
+              <text x="75" y="112" text-anchor="middle" font-family="Inter, sans-serif" font-size="11" font-weight="600" fill="#1D4ED8">Transformer</text>
+              <text x="75" y="129" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="8.5" fill="#475569">Encoder + Group</text>
+
+              <line x1="130" y1="115" x2="174" y2="115" stroke="#475569" stroke-width="1.5" marker-end="url(#arrD)"/>
+
+              <!-- Feedback Container -->
+              <rect x="180" y="42" width="290" height="148" rx="10" fill="#FAF9F6" stroke="#94A3B8" stroke-width="1.2" stroke-dasharray="4 4"/>
+              <text x="325" y="62" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="8.5" fill="#64748B">ITERATIVE FEEDBACK LOOP</text>
+
+              <rect x="200" y="80" width="110" height="70" rx="8" fill="#F0FDFA" stroke="#0F766E" stroke-width="1.6"/>
+              <text x="255" y="112" text-anchor="middle" font-family="Inter, sans-serif" font-size="11" font-weight="600" fill="#0F766E">AREM</text>
+              <text x="255" y="128" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="8.5" fill="#475569">Equilibrium</text>
+
+              <line x1="310" y1="115" x2="338" y2="115" stroke="#475569" stroke-width="1.5" marker-end="url(#arrD)"/>
+
+              <rect x="344" y="80" width="106" height="70" rx="8" fill="#FFFBEB" stroke="#B45309" stroke-width="1.6"/>
+              <text x="397" y="112" text-anchor="middle" font-family="Inter, sans-serif" font-size="11" font-weight="600" fill="#B45309">LNN Block</text>
+              <text x="397" y="128" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="8.5" fill="#475569">LTC / CfC</text>
+
+              <!-- Feedback Return Arc -->
+              <path d="M 397 150 L 397 172 L 255 172 L 255 154" stroke="#0F766E" stroke-width="1.5" marker-end="url(#arrTeal)"/>
+
+              <line x1="470" y1="115" x2="500" y2="115" stroke="#475569" stroke-width="1.5" marker-end="url(#arrD)"/>
+
+              <rect x="506" y="75" width="78" height="80" rx="8" fill="#0F172A"/>
+              <text x="545" y="112" text-anchor="middle" font-family="Inter, sans-serif" font-size="11" font-weight="600" fill="#FFFFFF">Outlier</text>
+              <text x="545" y="128" text-anchor="middle" font-family="Inter, sans-serif" font-size="11" font-weight="600" fill="#FFFFFF">Head</text>
+
+              <text x="300" y="228" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="9.5" fill="#64748B">PLANNED COMPLETE HYBRID — UP TO 100M PARAMETERS</text>
+            </svg>
+          `
+        }
+      };
+
+      const tabs = document.querySelectorAll('.arch-tab');
+      const diagramEl = document.getElementById('archDiagramContainer');
+      const specEl = document.getElementById('archSpecContainer');
+
+      function renderCandidate(key) {
+        const data = CANDIDATES[key];
+        if (!data) return;
+
+        diagramEl.innerHTML = data.svg;
+        specEl.innerHTML = `
+          <div>${data.badgeHtml}</div>
+          <h3 class="arch-spec__title">${data.title}</h3>
+          <p class="arch-spec__desc">${data.description}</p>
+          <ul class="spec-list">
+            ${data.bullets.map(b => `<li>${b}</li>`).join('')}
+          </ul>
+          <div class="param-callout">${data.callout}</div>
+        `;
+      }
+
+      tabs.forEach(tab => {
+        tab.addEventListener('click', () => {
+          tabs.forEach(t => {
+            t.classList.remove('active');
+            t.setAttribute('aria-selected', 'false');
+          });
+          tab.classList.add('active');
+          tab.setAttribute('aria-selected', 'true');
+          renderCandidate(tab.dataset.candidate);
+        });
+      });
+
+      // Initialize Candidate A
+      renderCandidate('A');
+
+      /* ----------------------------------------------------------------------
+         2. Mobile Drawer Toggle
+         ---------------------------------------------------------------------- */
+      const mobileToggle = document.getElementById('mobileToggle');
+      const mobileDrawer = document.getElementById('mobileDrawer');
+
+      mobileToggle.addEventListener('click', () => {
+        const isOpen = mobileDrawer.classList.toggle('open');
+        mobileToggle.setAttribute('aria-expanded', String(isOpen));
+      });
+
+      mobileDrawer.querySelectorAll('a').forEach(link => {
+        link.addEventListener('click', () => {
+          mobileDrawer.classList.remove('open');
+          mobileToggle.setAttribute('aria-expanded', 'false');
+        });
+      });
+
+      /* ----------------------------------------------------------------------
+         3. Scroll-Triggered Reveals & Active Nav Highlighting
+         ---------------------------------------------------------------------- */
+      const revealObserver = new IntersectionObserver(
+        (entries, obs) => {
+          entries.forEach(entry => {
+            if (entry.isIntersecting) {
+              entry.target.classList.add('visible');
+              obs.unobserve(entry.target);
+            }
+          });
+        },
+        { threshold: 0.1, rootMargin: '0px 0px -40px 0px' }
+      );
+
+      document.querySelectorAll('.reveal').forEach(el => revealObserver.observe(el));
+
+      const navLinks = document.querySelectorAll('.nav-links a');
+      const sections = Array.from(navLinks)
+        .map(link => document.querySelector(link.getAttribute('href')))
+        .filter(Boolean);
+
+      const sectionObserver = new IntersectionObserver(
+        entries => {
+          entries.forEach(entry => {
+            if (entry.isIntersecting) {
+              const id = entry.target.getAttribute('id');
+              navLinks.forEach(link => {
+                link.classList.toggle('active', link.getAttribute('href') === `#${id}`);
+              });
+            }
+          });
+        },
+        { threshold: 0.35 }
+      );
+
+      sections.forEach(sec => sectionObserver.observe(sec));
+    })();
+  </script>
+</body>
+</html>
